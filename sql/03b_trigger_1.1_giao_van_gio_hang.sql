@@ -1,19 +1,9 @@
 -- =====================================================================
 -- 1.1 TRIGGER RÀNG BUỘC: giao vận, tài khoản, danh mục, giỏ hàng (RB5, RB9, RB10)
--- Người thực hiện: Hồ Lê Ngọc Quang
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- =====================================================================
--- 1.1 TRIGGER RÀNG BUỘC NGỮ NGHĨA (phần của Quang) – 7 trigger
---   RB5  : trg_GiaoVan_Insert, trg_GiaoVan_Update
---   (chuyên biệt hóa rời nhau) : trg_KhachHang_Insert, trg_NhanVien_Insert
---   RB10 : trg_DanhMuc_Update
---   RB9  : trg_GioHang_Insert, trg_GioHang_Update
--- Các ràng buộc này cần dữ liệu ở bảng khác hoặc cần duyệt nhiều dòng,
--- nên không viết được bằng CHECK trong câu lệnh tạo bảng.
--- =====================================================================
 -- ---------------------------------------------------------------------
 -- RB5 – Giao vận: chỉ tạo vận đơn cho đơn "Giao tận nơi"; thời điểm giao
 -- dự kiến và giao thực tế không được sớm hơn lúc đặt đơn.
@@ -138,10 +128,7 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- RB10 – Danh mục: danh mục cha mới không được là chính nó hoặc nằm trong
--- cây con của nó (nếu không sẽ tạo vòng lặp cha-con).
--- Cách kiểm tra: đi ngược lên từ danh mục cha mới qua các đời cha; nếu gặp
--- lại chính danh mục đang sửa thì danh mục cha mới nằm trong cây con của nó.
+-- RB10 – Danh mục: danh mục cha mới không được là chính nó hoặc nằm trong cây con của nó.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_DanhMuc_Update;
 DELIMITER $$

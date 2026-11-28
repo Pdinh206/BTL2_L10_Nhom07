@@ -1,19 +1,16 @@
 -- =====================================================================
 -- BTL2 - HỆ CƠ SỞ DỮ LIỆU (CO2013) - Lớp L10 - Nhóm 07
 -- Đề tài: Hệ thống quản lý bán lẻ trực tuyến CellphoneS
--- File GHÉP: chạy 1 lần là có đủ CSDL cellphones_btl2 (MySQL 8.0 trở lên).
+-- Tệp tổng hợp: chạy 1 lần là có đủ CSDL cellphones_btl2 (MySQL 8.0 trở lên).
 --   mysql -u root -p --default-character-set=utf8mb4 < BTL2_L10_Nhom07.sql
--- Thứ tự: tạo bảng -> hàm 2.4 -> trigger 1.1 -> trigger 2.2.1 -> trigger 2.2.2
---         -> thủ tục 2.1 -> thủ tục 2.3 -> dữ liệu mẫu 1.2
 -- =====================================================================
 
 
 -- #####################################################################
--- FILE: 01_tao_bang.sql
+-- 01_tao_bang.sql
 -- #####################################################################
 -- =====================================================================
 -- 1.1 TẠO BẢNG (22 bảng) - CSDL cellphones_btl2, MySQL 8.0
--- Người thực hiện: Đinh Hữu Phúc
 -- =====================================================================
 SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS cellphones_btl2;
@@ -22,7 +19,6 @@ CREATE DATABASE cellphones_btl2
   COLLATE utf8mb4_0900_as_ci;   
 USE cellphones_btl2;
 
--- Bảng Hạng thành viên
 CREATE TABLE HANG_THANH_VIEN (
   MaHang          INT            NOT NULL AUTO_INCREMENT,
   TenHang         VARCHAR(30)    NOT NULL,
@@ -38,7 +34,6 @@ CREATE TABLE HANG_THANH_VIEN (
   CONSTRAINT CK_HANG_MucToiDa   CHECK (MucGiamToiDa >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Tài khoản
 CREATE TABLE TAI_KHOAN (
   MaTaiKhoan          INT           NOT NULL AUTO_INCREMENT,
   ThuDienTu           VARCHAR(100)  NOT NULL,
@@ -54,7 +49,6 @@ CREATE TABLE TAI_KHOAN (
   CONSTRAINT CK_TK_SDT        CHECK (SoDienThoai REGEXP '^0[0-9]{9,10}$')
 ) ENGINE = InnoDB;
 
--- Bảng Cửa hàng
 CREATE TABLE CUA_HANG (
   MaCuaHang           INT           NOT NULL AUTO_INCREMENT,
   Ten                 VARCHAR(100)  NOT NULL,
@@ -69,7 +63,6 @@ CREATE TABLE CUA_HANG (
   CONSTRAINT CK_CH_TrangThai CHECK (TrangThaiHoatDong IN ('Đang hoạt động', 'Tạm đóng'))
 ) ENGINE = InnoDB;
 
--- Bảng Nhân viên
 CREATE TABLE NHAN_VIEN (
   MaTaiKhoan      INT           NOT NULL,
   MaNhanVien      VARCHAR(10)   NOT NULL,
@@ -87,7 +80,6 @@ CREATE TABLE NHAN_VIEN (
                                                       'Chăm sóc khách hàng', 'Bán hàng'))
 ) ENGINE = InnoDB;
 
--- Bảng Khách hàng
 CREATE TABLE KHACH_HANG (
   MaTaiKhoan      INT            NOT NULL,
   MaKhachHang     VARCHAR(10)    NOT NULL,
@@ -105,7 +97,6 @@ CREATE TABLE KHACH_HANG (
   CONSTRAINT CK_KH_ChiTieu   CHECK (TongChiTieu >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Địa chỉ nhận hàng
 CREATE TABLE DIA_CHI_NHAN_HANG (
   MaTaiKhoan  INT           NOT NULL,
   DiaChi      VARCHAR(255)  NOT NULL,
@@ -113,7 +104,6 @@ CREATE TABLE DIA_CHI_NHAN_HANG (
   CONSTRAINT FK_DC_KhachHang      FOREIGN KEY (MaTaiKhoan) REFERENCES KHACH_HANG (MaTaiKhoan)
 ) ENGINE = InnoDB;
 
--- Bảng Danh mục
 CREATE TABLE DANH_MUC (
   MaDanhMuc       INT           NOT NULL AUTO_INCREMENT,
   Ten             VARCHAR(100)  NOT NULL,
@@ -129,7 +119,6 @@ CREATE TABLE DANH_MUC (
   CONSTRAINT CK_DM_ThuTu     CHECK (ThuTu >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Sản phẩm
 CREATE TABLE SAN_PHAM (
   MaSanPham           INT            NOT NULL AUTO_INCREMENT,
   MaSKU               VARCHAR(30)    NOT NULL,
@@ -157,7 +146,6 @@ CREATE TABLE SAN_PHAM (
   CONSTRAINT CK_SP_TrangThai  CHECK (TrangThaiKinhDoanh IN ('Đang kinh doanh', 'Ngừng kinh doanh'))
 ) ENGINE = InnoDB;
 
--- Bảng Ảnh sản phẩm
 CREATE TABLE ANH_SAN_PHAM (
   MaSanPham   INT           NOT NULL,
   DiaChiAnh   VARCHAR(255)  NOT NULL,
@@ -165,7 +153,6 @@ CREATE TABLE ANH_SAN_PHAM (
   CONSTRAINT FK_ANH_SanPham  FOREIGN KEY (MaSanPham) REFERENCES SAN_PHAM (MaSanPham)
 ) ENGINE = InnoDB;
 
--- Bảng Tồn kho
 CREATE TABLE TON_KHO (
   MaCuaHang         INT       NOT NULL,
   MaSanPham         INT       NOT NULL,
@@ -181,7 +168,6 @@ CREATE TABLE TON_KHO (
   CONSTRAINT CK_TKHO_TonToiThieu CHECK (MucTonToiThieu >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Giỏ hàng
 CREATE TABLE GIO_HANG (
   MaGio             INT          NOT NULL AUTO_INCREMENT,
   ThoiDiemTao       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -194,7 +180,6 @@ CREATE TABLE GIO_HANG (
   CONSTRAINT CK_GH_ThoiDiem   CHECK (ThoiDiemCapNhat >= ThoiDiemTao)
 ) ENGINE = InnoDB;
 
--- Bảng Mục giỏ hàng
 CREATE TABLE MUC_GIO_HANG (
   MaGio           INT            NOT NULL,
   SoDong          INT            NOT NULL,
@@ -210,7 +195,6 @@ CREATE TABLE MUC_GIO_HANG (
   CONSTRAINT CK_MGH_DonGia     CHECK (DonGiaLucThem > 0)
 ) ENGINE = InnoDB;
 
--- Bảng Phiếu giảm giá
 CREATE TABLE PHIEU_GIAM_GIA (
   MaPhieu             VARCHAR(20)    NOT NULL,
   TenChuongTrinh      VARCHAR(150)   NOT NULL,
@@ -234,7 +218,6 @@ CREATE TABLE PHIEU_GIAM_GIA (
   CONSTRAINT CK_PGG_TrangThai  CHECK (TrangThai IN ('Hoạt động', 'Tạm dừng'))
 ) ENGINE = InnoDB;
 
--- Bảng Phiếu dành cho hạng
 CREATE TABLE PHIEU_DANH_CHO_HANG (
   MaPhieu   VARCHAR(20)  NOT NULL,
   MaHang    INT          NOT NULL,
@@ -243,7 +226,6 @@ CREATE TABLE PHIEU_DANH_CHO_HANG (
   CONSTRAINT FK_PDCH_Hang   FOREIGN KEY (MaHang)  REFERENCES HANG_THANH_VIEN (MaHang)
 ) ENGINE = InnoDB;
 
--- Bảng Đơn hàng
 CREATE TABLE DON_HANG (
   MaDon                 INT            NOT NULL AUTO_INCREMENT,
   ThoiDiemDat           DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -281,7 +263,6 @@ CREATE TABLE DON_HANG (
   CONSTRAINT CK_DH_TongPhaiTra CHECK (TongPhaiTra >= 0)   -- RB3
 ) ENGINE = InnoDB;
 
--- Bảng Áp dụng phiếu
 CREATE TABLE AP_DUNG (
   MaDon     INT          NOT NULL,
   MaPhieu   VARCHAR(20)  NOT NULL,
@@ -290,7 +271,6 @@ CREATE TABLE AP_DUNG (
   CONSTRAINT FK_AD_Phieu    FOREIGN KEY (MaPhieu) REFERENCES PHIEU_GIAM_GIA (MaPhieu)
 ) ENGINE = InnoDB;
 
--- Bảng Chi tiết đơn hàng
 CREATE TABLE CHI_TIET_DON_HANG (
   MaDon             INT            NOT NULL,
   SoDong            INT            NOT NULL,
@@ -309,7 +289,6 @@ CREATE TABLE CHI_TIET_DON_HANG (
   CONSTRAINT CK_CTDH_ThanhTien CHECK (ThanhTien >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Thanh toán
 CREATE TABLE THANH_TOAN (
   MaGiaoDich            VARCHAR(20)    NOT NULL,
   PhuongThucThanhToan   VARCHAR(20)    NOT NULL,
@@ -332,7 +311,6 @@ CREATE TABLE THANH_TOAN (
   CONSTRAINT CK_TT_ThoiDiem    CHECK (ThoiDiemHoanTat IS NULL OR ThoiDiemHoanTat >= ThoiDiemTao)
 ) ENGINE = InnoDB;
 
--- Bảng Giao vận
 CREATE TABLE GIAO_VAN (
   MaVanDon          VARCHAR(30)   NOT NULL,
   DonViVanChuyen    VARCHAR(50)   NOT NULL,
@@ -349,7 +327,6 @@ CREATE TABLE GIAO_VAN (
   CONSTRAINT CK_GV_ThucTe     CHECK ((GiaoThucTe IS NULL) = (TrangThai <> 'Đã giao'))      -- RB5
 ) ENGINE = InnoDB;
 
--- Bảng Bảo hành
 CREATE TABLE BAO_HANH (
   MaBaoHanh         INT           NOT NULL AUTO_INCREMENT,
   SerialIMEI        VARCHAR(30)   NOT NULL,
@@ -371,7 +348,6 @@ CREATE TABLE BAO_HANH (
   CONSTRAINT CK_BH_Ngay       CHECK (NgayHetHan > NgayBatDau)   -- RB12
 ) ENGINE = InnoDB;
 
--- Bảng Đánh giá
 CREATE TABLE DANH_GIA (
   MaDanhGia         INT           NOT NULL AUTO_INCREMENT,
   SoSao             TINYINT       NOT NULL,
@@ -393,7 +369,6 @@ CREATE TABLE DANH_GIA (
   CONSTRAINT CK_DG_ThoiDiem   CHECK (ThoiDiemDuyet IS NULL OR ThoiDiemDuyet >= ThoiDiemGui)
 ) ENGINE = InnoDB;
 
--- Bảng Hình minh họa
 CREATE TABLE HINH_MINH_HOA (
   MaDanhGia     INT           NOT NULL,
   DuongDanHinh  VARCHAR(255)  NOT NULL,
@@ -404,36 +379,17 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 02_ham_2.4.sql
+-- 02_ham_2.4.sql
 -- #####################################################################
 -- =====================================================================
 -- 2.4 HÀM: fn_TonKhoKhaDung, fn_TinhTienGiamPhieu
--- Người thực hiện: Nguyễn Đỗ Bảo Long
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- =====================================================================
--- 2.4 HÀM NGHIỆP VỤ CSDL (phần của Long) – 2 Hàm
---   fn_TonKhoKhaDung      : Tính tổng tồn kho khả dụng của sản phẩm
---   fn_TinhTienGiamPhieu  : Tính số tiền giảm giá hợp lệ từ phiếu giảm giá
--- 
--- Thỏa mãn yêu cầu mục 2.4 BTL2:
---   1. Chứa câu lệnh IF và/hoặc LOOP để tính toán dữ liệu được lưu trữ.
---   2. Có sử dụng CON TRỎ (CURSOR).
---   3. Chứa câu lệnh truy vấn dữ liệu từ các bảng để kiểm tra tính toán.
---   4. Có tham số đầu vào và kiểm tra hợp lệ tham số đầu vào.
--- Database: cellphones_btl2
--- =====================================================================
 -- ---------------------------------------------------------------------
--- 2.4a fn_TonKhoKhaDung
--- Mục đích: Tính tổng số lượng hàng tồn kho khả dụng (tồn thực có trừ đi
---           số lượng đã giữ cho đơn hàng chưa xuất) của một sản phẩm trên
---           tất cả các cửa hàng đang hoạt động trong hệ thống.
--- Tham số:
---   p_MaSanPham : Mã sản phẩm cần tra cứu
--- Trả về:
---   Tổng số lượng khả dụng (INT)
+-- 2.4a fn_TonKhoKhaDung(p_MaSanPham): tổng số máy có thể bán (số có - số giữ)
+--      của sản phẩm ở các cửa hàng đang hoạt động.
 -- ---------------------------------------------------------------------
 DROP FUNCTION IF EXISTS fn_TonKhoKhaDung;
 DELIMITER $$
@@ -448,7 +404,6 @@ BEGIN
     DECLARE v_done        INT DEFAULT 0;
     DECLARE v_msg         VARCHAR(255);
 
-    -- 1. Khai báo Con trỏ (CURSOR) duyệt tồn kho ở các cửa hàng đang hoạt động
     DECLARE cur_TonKho CURSOR FOR
         SELECT (tk.SoLuongCo - tk.SoLuongGiu)
         FROM TON_KHO tk
@@ -458,13 +413,11 @@ BEGIN
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
 
-    -- 2. Kiểm tra tham số đầu vào
     IF p_MaSanPham IS NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Mã sản phẩm không được để trống (NULL).';
     END IF;
 
-    -- Kiểm tra sản phẩm có tồn tại trong hệ thống hay không
     SELECT COUNT(*) INTO v_tonTai
     FROM SAN_PHAM
     WHERE MaSanPham = p_MaSanPham;
@@ -475,7 +428,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3. Mở con trỏ và duyệt từng cửa hàng bằng vòng lặp LOOP
     OPEN cur_TonKho;
     read_loop: LOOP
         FETCH cur_TonKho INTO v_tonTungKho;
@@ -495,27 +447,9 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- 2.4b fn_TinhTienGiamPhieu
--- Mục đích: Tính toán số tiền được giảm khi áp dụng một phiếu giảm giá
---           cho một khách hàng với giá trị tiền hàng cụ thể theo RB7:
---             - Kiểm tra tham số đầu vào (Mã phiếu, Mã khách hàng, Tiền hàng)
---             - Phiếu đang hoạt động (TrangThai = 'Hoạt động')
---             - Thời điểm áp dụng nằm trong khoảng thời gian hiệu lực của phiếu
---               (Mặc định dùng NOW(); khi gọi từ trigger AP_DUNG thì dùng
---                thời điểm đặt đơn @ap_dung_thoi_diem_dat theo đúng RB7)
---             - Phiếu còn lượt sử dụng (SoLuotDaDung < SoLuotPhatHanh)
---             - Giá trị đơn đạt mức tối thiểu (p_TienHang >= GiaTriDonToiThieu)
---             - Hạng thành viên của Khách Hàng nằm trong các hạng mà phiếu
---               dành cho (duyệt bảng PHIEU_DANH_CHO_HANG bằng CURSOR)
---             - Số tiền giảm không vượt quá mức giảm tối đa của phiếu
---               và không vượt quá tiền hàng của đơn.
---           Nếu không đạt điều kiện áp dụng của phiếu, hàm trả về 0.
--- Tham số:
---   p_MaPhieu       : Mã phiếu giảm giá (VARCHAR(20))
---   p_MaTK_KhachHang: Mã tài khoản của khách hàng (INT)
---   p_TienHang      : Tiền hàng của đơn (DECIMAL(15,0))
--- Trả về:
---   Số tiền giảm hợp lệ (DECIMAL(15,0))
+-- 2.4b fn_TinhTienGiamPhieu(p_MaPhieu, p_MaTK_KhachHang, p_TienHang): số tiền giảm
+--      hợp lệ theo RB7; không đủ điều kiện thì trả về 0. Khi gọi từ trigger AP_DUNG,
+--      hạn của phiếu xét theo thời điểm đặt đơn (@ap_dung_thoi_diem_dat).
 -- ---------------------------------------------------------------------
 DROP FUNCTION IF EXISTS fn_TinhTienGiamPhieu;
 DELIMITER $$
@@ -528,7 +462,6 @@ RETURNS DECIMAL(15,0)
 READS SQL DATA
 NOT DETERMINISTIC
 BEGIN
-    -- Biến lưu thông tin phiếu
     DECLARE v_kieuGiam      VARCHAR(10);
     DECLARE v_giaTriGiam    DECIMAL(15,2);
     DECLARE v_mucGiamToiDa  DECIMAL(15,0);
@@ -540,17 +473,14 @@ BEGIN
     DECLARE v_trangThai     VARCHAR(20);
     DECLARE v_thoiDiemXet   DATETIME;
 
-    -- Biến kiểm tra hạng thành viên
     DECLARE v_maHangKH      INT DEFAULT NULL;
     DECLARE v_hangChoPhep   INT;
     DECLARE v_duocApDung    INT DEFAULT 0;
     DECLARE v_done          INT DEFAULT 0;
 
-    -- Biến tính toán kết quả và báo lỗi
     DECLARE v_tienGiam      DECIMAL(15,0) DEFAULT 0;
     DECLARE v_msg           VARCHAR(255);
 
-    -- Khai báo Con trỏ (CURSOR) duyệt bảng PHIEU_DANH_CHO_HANG
     DECLARE cur_Hang CURSOR FOR
         SELECT MaHang
         FROM PHIEU_DANH_CHO_HANG
@@ -558,7 +488,6 @@ BEGIN
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
 
-    -- 1. Kiểm tra tính hợp lệ của tham số đầu vào
     IF p_MaPhieu IS NULL OR TRIM(p_MaPhieu) = '' THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Mã phiếu giảm giá không được để trống.';
@@ -574,7 +503,6 @@ BEGIN
             SET MESSAGE_TEXT = 'Tiền hàng không hợp lệ (phải >= 0).';
     END IF;
 
-    -- 2. Lấy hạng thành viên của khách hàng
     SELECT MaHang INTO v_maHangKH
     FROM KHACH_HANG
     WHERE MaTaiKhoan = p_MaTK_KhachHang;
@@ -585,7 +513,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3. Lấy thông tin phiếu giảm giá
     SELECT KieuGiam, GiaTriGiam, MucGiamToiDa, GiaTriDonToiThieu,
            ThoiDiemBatDau, ThoiDiemKetThuc, SoLuotPhatHanh, SoLuotDaDung, TrangThai
     INTO v_kieuGiam, v_giaTriGiam, v_mucGiamToiDa, v_donToiThieu,
@@ -593,7 +520,6 @@ BEGIN
     FROM PHIEU_GIAM_GIA
     WHERE MaPhieu = p_MaPhieu;
 
-    -- Không tìm thấy phiếu
     IF v_kieuGiam IS NULL THEN
         SET v_msg = CONCAT('Mã phiếu giảm giá "', p_MaPhieu, '" không tồn tại trong hệ thống.');
         SET v_msg = LEFT(v_msg, 128);
@@ -605,32 +531,23 @@ BEGIN
         RETURN 0;
     END IF;
 
-    -- 4. Sử dụng câu lệnh IF kiểm tra các điều kiện nghiệp vụ của RB7
-    --    (Nếu không đạt điều kiện nào thì trả về 0)
-    -- 4.1. Phiếu phải đang hoạt động
     IF v_trangThai <> 'Hoạt động' THEN
         RETURN 0;
     END IF;
 
-    -- 4.2. Thời điểm đặt đơn (hoặc thời điểm hiện tại khi gọi trực tiếp)
-    --      phải nằm trong khoảng thời gian hiệu lực của phiếu
     SET v_thoiDiemXet = COALESCE(@ap_dung_thoi_diem_dat, NOW());
     IF v_thoiDiemXet < v_batDau OR v_thoiDiemXet > v_ketThuc THEN
         RETURN 0;
     END IF;
 
-    -- 4.3. Phiếu phải còn lượt sử dụng
     IF v_daDung >= v_phatHanh THEN
         RETURN 0;
     END IF;
 
-    -- 4.4. Giá trị đơn phải đạt mức tối thiểu
     IF p_TienHang < v_donToiThieu THEN
         RETURN 0;
     END IF;
 
-    -- 5. Sử dụng Con trỏ (CURSOR) duyệt bảng PHIEU_DANH_CHO_HANG
-    --    xem hạng thành viên của Khách Hàng có nằm trong các hạng mà phiếu dành cho không
     OPEN cur_Hang;
     hang_loop: LOOP
         FETCH cur_Hang INTO v_hangChoPhep;
@@ -645,24 +562,20 @@ BEGIN
     END LOOP hang_loop;
     CLOSE cur_Hang;
 
-    -- Nếu hạng khách hàng không nằm trong các hạng mà phiếu dành cho -> trả về 0
     IF v_duocApDung = 0 THEN
         RETURN 0;
     END IF;
 
-    -- 6. Tính số tiền giảm theo loại phiếu (Phần trăm hoặc Số tiền)
     IF v_kieuGiam = 'Phần trăm' THEN
         SET v_tienGiam = ROUND(p_TienHang * v_giaTriGiam / 100);
     ELSE
         SET v_tienGiam = v_giaTriGiam;
     END IF;
 
-    -- Số tiền giảm không được vượt quá mức giảm tối đa của phiếu (nếu có)
     IF v_mucGiamToiDa IS NOT NULL AND v_tienGiam > v_mucGiamToiDa THEN
         SET v_tienGiam = v_mucGiamToiDa;
     END IF;
 
-    -- Số tiền giảm không được vượt quá tiền hàng của đơn
     IF v_tienGiam > p_TienHang THEN
         SET v_tienGiam = p_TienHang;
     END IF;
@@ -674,11 +587,10 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 03a_trigger_1.1_don_hang.sql
+-- 03a_trigger_1.1_don_hang.sql
 -- #####################################################################
 -- =====================================================================
 -- 1.1 TRIGGER RÀNG BUỘC: đơn hàng, tồn kho, thanh toán (RB1, RB2, RB4, RB6, RB14)
--- Người thực hiện: Nguyễn Hoài Phú
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
@@ -867,24 +779,14 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 03b_trigger_1.1_giao_van_gio_hang.sql
+-- 03b_trigger_1.1_giao_van_gio_hang.sql
 -- #####################################################################
 -- =====================================================================
 -- 1.1 TRIGGER RÀNG BUỘC: giao vận, tài khoản, danh mục, giỏ hàng (RB5, RB9, RB10)
--- Người thực hiện: Hồ Lê Ngọc Quang
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- =====================================================================
--- 1.1 TRIGGER RÀNG BUỘC NGỮ NGHĨA (phần của Quang) – 7 trigger
---   RB5  : trg_GiaoVan_Insert, trg_GiaoVan_Update
---   (chuyên biệt hóa rời nhau) : trg_KhachHang_Insert, trg_NhanVien_Insert
---   RB10 : trg_DanhMuc_Update
---   RB9  : trg_GioHang_Insert, trg_GioHang_Update
--- Các ràng buộc này cần dữ liệu ở bảng khác hoặc cần duyệt nhiều dòng,
--- nên không viết được bằng CHECK trong câu lệnh tạo bảng.
--- =====================================================================
 -- ---------------------------------------------------------------------
 -- RB5 – Giao vận: chỉ tạo vận đơn cho đơn "Giao tận nơi"; thời điểm giao
 -- dự kiến và giao thực tế không được sớm hơn lúc đặt đơn.
@@ -1009,10 +911,7 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- RB10 – Danh mục: danh mục cha mới không được là chính nó hoặc nằm trong
--- cây con của nó (nếu không sẽ tạo vòng lặp cha-con).
--- Cách kiểm tra: đi ngược lên từ danh mục cha mới qua các đời cha; nếu gặp
--- lại chính danh mục đang sửa thì danh mục cha mới nằm trong cây con của nó.
+-- RB10 – Danh mục: danh mục cha mới không được là chính nó hoặc nằm trong cây con của nó.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_DanhMuc_Update;
 DELIMITER $$
@@ -1109,41 +1008,15 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 03c_trigger_1.1_phieu_danh_gia.sql
+-- 03c_trigger_1.1_phieu_danh_gia.sql
 -- #####################################################################
 -- =====================================================================
 -- 1.1 TRIGGER RÀNG BUỘC: phiếu giảm giá, đánh giá (RB7, RB8)
--- Người thực hiện: Nguyễn Đỗ Bảo Long
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- =====================================================================
--- 1.1 TRIGGER RÀNG BUỘC NGỮ NGHĨA (phần của Long) – 4 trigger
---   RB7 : trg_ApDung_KiemTra   (BEFORE INSERT ON AP_DUNG)
---   RB7 : trg_ApDung_GhiGiam   (AFTER INSERT ON AP_DUNG)
---   RB8 : trg_DanhGia_Insert   (BEFORE INSERT ON DANH_GIA)
---   RB8 : trg_DanhGia_Update   (BEFORE UPDATE ON DANH_GIA)
--- 
--- Nội dung Ràng buộc 7 (BTL1):
---   "Điều kiện áp dụng phiếu giảm giá. Phiếu Giảm Giá chỉ được áp dụng khi
---    thời điểm đặt Đơn Hàng nằm trong khoảng thời gian hiệu lực của phiếu,
---    phiếu đang hoạt động, còn lượt sử dụng, giá trị đơn đạt mức tối thiểu
---    và hạng thành viên của Khách Hàng nằm trong các hạng mà phiếu dành cho.
---    Mỗi Đơn Hàng chỉ được sử dụng tối đa một Phiếu Giảm Giá. Số tiền giảm
---    không được vượt quá mức giảm tối đa của phiếu và không được vượt quá
---    tiền hàng của đơn."
---
--- Nội dung Ràng buộc 8 (BTL1):
---   "Đánh giá từ giao dịch hợp lệ. Khách Hàng chỉ được tạo Đánh Giá cho một
---    Sản Phẩm nếu khách hàng đó có ít nhất một Đơn Hàng đã hoàn tất chứa
---    Sản Phẩm tương ứng."
---
--- Lưu ý: Chạy file 2.4.sql trước file này vì trg_ApDung_KiemTra và
---        trg_ApDung_GhiGiam có gọi hàm fn_TinhTienGiamPhieu.
--- Database: cellphones_btl2
--- =====================================================================
--- Xóa các trigger phụ cũ (nếu từng chạy bản trước) để giữ đúng 4 trigger theo phân công
+-- Xóa trigger cũ nếu có
 DROP TRIGGER IF EXISTS trg_ApDung_HuyPhieu;
 DROP TRIGGER IF EXISTS trg_ApDung_ChanSua;
 
@@ -1152,18 +1025,8 @@ DROP TRIGGER IF EXISTS trg_ApDung_ChanSua;
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- 1. trg_ApDung_KiemTra (BEFORE INSERT ON AP_DUNG)
--- Mục đích: Kiểm tra toàn diện điều kiện áp dụng phiếu giảm giá theo RB7
---           và gọi hàm fn_TinhTienGiamPhieu (ra 0 thì chặn không cho vào AP_DUNG):
---   - Đơn hàng phải tồn tại và đang ở trạng thái 'Mới tạo'.
---   - Mỗi Đơn Hàng chỉ được sử dụng tối đa một Phiếu Giảm Giá.
---   - Phiếu Giảm Giá phải tồn tại và đang hoạt động.
---   - Thời điểm đặt Đơn Hàng nằm trong khoảng thời gian hiệu lực của phiếu.
---   - Phiếu còn lượt sử dụng (SoLuotDaDung < SoLuotPhatHanh).
---   - Giá trị đơn (TienHang) đạt mức tối thiểu (GiaTriDonToiThieu).
---   - Hạng thành viên của Khách Hàng nằm trong các hạng mà phiếu dành cho.
---   - Gọi hàm fn_TinhTienGiamPhieu: nếu trả về 0 thì chặn không cho gắn vào AP_DUNG
---     (phiếu vẫn giữ nguyên lượt trong PHIEU_GIAM_GIA, đơn hàng giữ SoTienGiamCapDon = 0).
+-- trg_ApDung_KiemTra (BEFORE INSERT ON AP_DUNG): kiểm tra điều kiện áp dụng phiếu (RB7),
+-- gọi fn_TinhTienGiamPhieu; trả về 0 thì chặn không cho gắn phiếu.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_ApDung_KiemTra;
 DELIMITER $$
@@ -1190,7 +1053,6 @@ BEGIN
     DECLARE v_tienGiam         DECIMAL(15,0) DEFAULT 0;
     DECLARE v_msg              VARCHAR(255);
 
-    -- 1. Kiểm tra đơn hàng có tồn tại không
     SELECT TrangThaiXuLy, ThoiDiemDat, MaTK_KhachHang, TienHang
     INTO v_trangThaiDon, v_thoiDiemDat, v_maKH, v_tienHang
     FROM DON_HANG
@@ -1202,7 +1064,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- Chỉ đơn hàng ở trạng thái 'Mới tạo' mới được áp dụng phiếu giảm giá
     IF v_trangThaiDon <> 'Mới tạo' THEN
         SET v_msg = CONCAT('Đơn hàng #', NEW.MaDon, ' đang ở trạng thái "', v_trangThaiDon,
                            '", chỉ đơn "Mới tạo" mới được áp dụng phiếu giảm giá (RB7).');
@@ -1210,7 +1071,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 2. Mỗi Đơn Hàng chỉ được sử dụng tối đa một Phiếu Giảm Giá (RB7)
     SELECT MaPhieu INTO v_phieuDaCo
     FROM AP_DUNG
     WHERE MaDon = NEW.MaDon
@@ -1232,7 +1092,6 @@ BEGIN
         WHERE MaDon = NEW.MaDon;
     END IF;
 
-    -- 3. Kiểm tra sự tồn tại và các điều kiện của Phiếu Giảm Giá (RB7)
     SELECT TenChuongTrinh, TrangThai, ThoiDiemBatDau, ThoiDiemKetThuc,
            SoLuotPhatHanh, SoLuotDaDung, GiaTriDonToiThieu
     INTO v_tenPhieu, v_trangThaiPhieu, v_batDau, v_ketThuc,
@@ -1246,7 +1105,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.1. Phiếu phải đang hoạt động (RB7)
     IF v_trangThaiPhieu <> 'Hoạt động' THEN
         SET v_msg = CONCAT('Phiếu "', NEW.MaPhieu, '" đang ở trạng thái "', v_trangThaiPhieu,
                            '", không thể áp dụng (RB7).');
@@ -1254,7 +1112,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.2. Thời điểm đặt Đơn Hàng nằm trong khoảng thời gian hiệu lực của phiếu (RB7)
     IF v_thoiDiemDat < v_batDau OR v_thoiDiemDat > v_ketThuc THEN
         SET v_msg = CONCAT('Thời điểm đặt đơn ', DATE_FORMAT(v_thoiDiemDat, '%d/%m/%Y %H:%i'),
                            ' nằm ngoài hạn hiệu lực của phiếu "', NEW.MaPhieu, '" (RB7).');
@@ -1262,7 +1119,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.3. Phiếu còn lượt sử dụng (RB7)
     IF v_daDung >= v_phatHanh THEN
         SET v_msg = CONCAT('Phiếu "', NEW.MaPhieu, '" đã hết lượt sử dụng (đã dùng ',
                            v_daDung, '/', v_phatHanh, ' lượt) (RB7).');
@@ -1270,7 +1126,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.4. Giá trị đơn đạt mức tối thiểu (RB7)
     IF v_tienHang < v_donToiThieu THEN
         SET v_msg = CONCAT('Tiền hàng ', FORMAT(v_tienHang, 0, 'vi_VN'),
                            'đ chưa đạt mức tối thiểu ', FORMAT(v_donToiThieu, 0, 'vi_VN'),
@@ -1279,7 +1134,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.5. Hạng thành viên của Khách Hàng nằm trong các hạng mà phiếu dành cho (RB7)
     SELECT MaHang INTO v_maHangKH
     FROM KHACH_HANG
     WHERE MaTaiKhoan = v_maKH;
@@ -1296,8 +1150,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 4. Gọi hàm 2.4b fn_TinhTienGiamPhieu theo đúng thời điểm đặt đơn;
-    --    nếu trả về 0 thì chặn không cho chèn vào bảng AP_DUNG (RB7)
     SET @ap_dung_thoi_diem_dat = v_thoiDiemDat;
     SET v_tienGiam = fn_TinhTienGiamPhieu(NEW.MaPhieu, v_maKH, v_tienHang);
     SET @ap_dung_thoi_diem_dat = NULL;
@@ -1312,12 +1164,8 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- 2. trg_ApDung_GhiGiam (AFTER INSERT ON AP_DUNG)
--- Mục đích: Sau khi gắn phiếu vào đơn hàng thành công (RB7):
---   - Gọi hàm fn_TinhTienGiamPhieu để tính số tiền giảm (đảm bảo không
---     vượt quá mức giảm tối đa của phiếu và không vượt quá tiền hàng của đơn).
---   - Ghi số tiền giảm vào DON_HANG.SoTienGiamCapDon (và cập nhật TongPhaiTra).
---   - Tăng số lượt đã dùng của phiếu (PHIEU_GIAM_GIA.SoLuotDaDung + 1).
+-- trg_ApDung_GhiGiam (AFTER INSERT ON AP_DUNG): ghi tiền giảm vào DON_HANG.SoTienGiamCapDon
+-- và tăng số lượt đã dùng của phiếu.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_ApDung_GhiGiam;
 DELIMITER $$
@@ -1330,7 +1178,6 @@ BEGIN
     DECLARE v_tienHang     DECIMAL(15,0);
     DECLARE v_tienGiam     DECIMAL(15,0) DEFAULT 0;
 
-    -- Lấy thông tin khách hàng, thời điểm đặt và tiền hàng của đơn
     SELECT MaTK_KhachHang, ThoiDiemDat, TienHang
     INTO v_maKH, v_thoiDiemDat, v_tienHang
     FROM DON_HANG
@@ -1343,20 +1190,15 @@ BEGIN
         WHERE MaDon = NEW.MaDon;
     END IF;
 
-    -- Gọi hàm 2.4b fn_TinhTienGiamPhieu theo thời điểm đặt đơn
     SET @ap_dung_thoi_diem_dat = v_thoiDiemDat;
     SET v_tienGiam = fn_TinhTienGiamPhieu(NEW.MaPhieu, v_maKH, v_tienHang);
     SET @ap_dung_thoi_diem_dat = NULL;
 
-    -- Ghi số tiền giảm vào DON_HANG.SoTienGiamCapDon và cập nhật TongPhaiTra
-    -- (Nếu đã cài trigger 2.2.2 của Phú thì trigger BEFORE UPDATE trên DON_HANG
-    --  của Phú cũng sẽ tự tính lại TongPhaiTra theo đúng công thức này)
     UPDATE DON_HANG
        SET SoTienGiamCapDon = COALESCE(v_tienGiam, 0),
            TongPhaiTra      = GREATEST(TienHang - SoTienGiamThanhVien - COALESCE(v_tienGiam, 0) + PhiGiaoHang, 0)
      WHERE MaDon = NEW.MaDon;
 
-    -- Tăng số lượt đã dùng của phiếu lên 1
     UPDATE PHIEU_GIAM_GIA
        SET SoLuotDaDung = SoLuotDaDung + 1
      WHERE MaPhieu = NEW.MaPhieu;
@@ -1368,10 +1210,7 @@ DELIMITER ;
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- 3. trg_DanhGia_Insert (BEFORE INSERT ON DANH_GIA)
--- Mục đích: Kiểm tra RB8 - Khách Hàng chỉ được tạo Đánh Giá cho một
---           Sản Phẩm nếu khách hàng đó có ít nhất một Đơn Hàng đã
---           Hoàn tất chứa Sản Phẩm tương ứng.
+-- trg_DanhGia_Insert (RB8): chỉ đánh giá sản phẩm đã mua trong một đơn đã hoàn tất.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_DanhGia_Insert;
 DELIMITER $$
@@ -1382,7 +1221,6 @@ BEGIN
     DECLARE v_daMua INT DEFAULT 0;
     DECLARE v_msg   VARCHAR(255);
 
-    -- Kiểm tra khách hàng có đơn hoàn tất nào chứa sản phẩm này không
     SELECT COUNT(*) INTO v_daMua
     FROM DON_HANG d
     JOIN CHI_TIET_DON_HANG ct ON ct.MaDon = d.MaDon
@@ -1401,10 +1239,7 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- 4. trg_DanhGia_Update (BEFORE UPDATE ON DANH_GIA)
--- Mục đích: Kiểm tra RB8 khi cập nhật Đánh Giá - nếu thay đổi khách hàng
---           hoặc sản phẩm của đánh giá thì khách hàng mới cũng phải có
---           ít nhất một Đơn Hàng đã Hoàn tất chứa sản phẩm đó.
+-- trg_DanhGia_Update (RB8): kiểm tra lại khi đổi khách hàng hoặc sản phẩm của đánh giá.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_DanhGia_Update;
 DELIMITER $$
@@ -1437,11 +1272,10 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 04_trigger_2.2.1_bao_hanh.sql
+-- 04_trigger_2.2.1_bao_hanh.sql
 -- #####################################################################
 -- =====================================================================
 -- 2.2.1 TRIGGER KIỂM TRA RÀNG BUỘC BẢO HÀNH (RB12)
--- Người thực hiện: Đinh Hữu Phúc
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
@@ -1597,11 +1431,10 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 05_trigger_2.2.2_dan_xuat.sql
+-- 05_trigger_2.2.2_dan_xuat.sql
 -- #####################################################################
 -- =====================================================================
 -- 2.2.2 TRIGGER TÍNH THUỘC TÍNH DẪN XUẤT TongPhaiTra (RB3, RB11)
--- Người thực hiện: Nguyễn Hoài Phú
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
@@ -1778,27 +1611,14 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 06_thu_tuc_2.1.sql
+-- 06_thu_tuc_2.1.sql
 -- #####################################################################
 -- =====================================================================
 -- 2.1 THỦ TỤC THÊM / SỬA / XÓA TRÊN BẢNG SAN_PHAM
--- Người thực hiện: Hồ Lê Ngọc Quang
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- =====================================================================
--- 2.1 THỦ TỤC THÊM / SỬA / XÓA TRÊN BẢNG SAN_PHAM          (Quang)
---   sp_KiemTraSanPham : kiểm tra dữ liệu, dùng chung cho thêm và sửa
---   sp_ThemSanPham    : thêm sản phẩm mới
---   sp_SuaSanPham     : sửa thông tin sản phẩm
---   sp_XoaSanPham     : xóa sản phẩm nhập nhầm (chưa phát sinh giao dịch)
--- Chạy trên database cellphones_btl2 (schema.sql của Phúc).
--- Mọi lỗi báo bằng SIGNAL SQLSTATE '45000' kèm câu tiếng Việt nói rõ sai gì.
--- Giá hiển thị trong câu lỗi theo dạng 25.000.000.
--- Tham số chuỗi khai báo rộng hơn cột để thủ tục tự báo "quá dài" bằng câu
--- dễ hiểu, thay vì MySQL báo lỗi Data too long chung chung.
--- =====================================================================
 -- ---------------------------------------------------------------------
 -- sp_KiemTraSanPham
 -- p_MaSanPham = NULL khi thêm mới; khi sửa là mã sản phẩm đang sửa
@@ -1827,7 +1647,6 @@ BEGIN
     DECLARE v_trangThai VARCHAR(20);
     DECLARE v_tenDM     VARCHAR(100);
 
-    -- Tên sản phẩm
     IF p_TenHienThi IS NULL OR TRIM(p_TenHienThi) = '' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Tên sản phẩm không được để trống';
     END IF;
@@ -1928,14 +1747,12 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- Bảo hành (tháng) không âm
     IF p_ThoiGianBaoHanh IS NULL OR p_ThoiGianBaoHanh < 0 THEN
         SET v_msg = CONCAT('Thời gian bảo hành không được âm (đang nhập ', IFNULL(p_ThoiGianBaoHanh, 'trống'), ' tháng)');
         SET v_msg = LEFT(v_msg, 128);
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- Tình trạng máy: Mới hoặc Cũ
     IF p_TinhTrang IS NULL OR p_TinhTrang NOT IN ('Mới', 'Cũ') THEN
         SET v_msg = CONCAT('Tình trạng "', LEFT(IFNULL(p_TinhTrang, ''), 30), '" không hợp lệ, chỉ nhận: Mới, Cũ');
         SET v_msg = LEFT(v_msg, 128);
@@ -2067,13 +1884,8 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- sp_XoaSanPham
--- Mục đích: gỡ sản phẩm nhập nhầm (sai SKU, tạo trùng...) khi nó CHƯA
--- phát sinh giao dịch nào. Được xóa khi: chưa nằm trong đơn hàng nào,
--- không nằm trong giỏ hàng nào, chưa có đánh giá và không còn máy tồn kho.
--- Sản phẩm đã bán thì phải giữ lại để đơn hàng, bảo hành, doanh thu cũ
--- còn tra cứu được -> báo lỗi và gợi ý chuyển sang 'Ngừng kinh doanh'.
--- Khi xóa được: xóa luôn ảnh và các dòng tồn kho bằng 0 của sản phẩm.
+-- sp_XoaSanPham: chỉ xóa sản phẩm nhập nhầm, chưa có trong đơn hàng, giỏ hàng, đánh giá
+-- và không còn tồn kho; sản phẩm đã bán thì báo lỗi, gợi ý chuyển sang 'Ngừng kinh doanh'.
 -- ---------------------------------------------------------------------
 DROP PROCEDURE IF EXISTS sp_XoaSanPham;
 DELIMITER $$
@@ -2134,16 +1946,14 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 06b_thu_tuc_2.3.sql
+-- 06b_thu_tuc_2.3.sql
 -- #####################################################################
 -- =====================================================================
 -- 2.3 THỦ TỤC TRUY VẤN: sp_TimSanPhamConHang, sp_ThongKeDoanhThuCuaHang
--- Người thực hiện: Nguyễn Quốc Thắng
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- Mục 2.3 – Hai thủ tục truy vấn của Thắng
 DROP PROCEDURE IF EXISTS sp_TimSanPhamConHang;
 DROP PROCEDURE IF EXISTS sp_ThongKeDoanhThuCuaHang;
 DELIMITER $$
@@ -2236,11 +2046,10 @@ DELIMITER ;
 
 
 -- #####################################################################
--- FILE: 07_du_lieu_mau.sql
+-- 07_du_lieu_mau.sql
 -- #####################################################################
 -- =====================================================================
 -- 1.2 DỮ LIỆU MẪU
--- Người thực hiện: Đinh Hữu Phúc
 -- Nạp SAU khi đã cài hàm, trigger và thủ tục: trigger 2.2.2 tự tính ThanhTien, TienHang,
 -- SoTienGiamThanhVien, TongPhaiTra, TongChiTieu, hạng; trigger 1.1 tự giữ/trừ tồn kho.
 -- Đơn hàng chèn theo đúng quy trình: tạo đơn 'Mới tạo' -> chi tiết -> phiếu -> thanh toán

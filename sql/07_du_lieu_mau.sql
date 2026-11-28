@@ -1,6 +1,5 @@
 -- =====================================================================
 -- 1.2 DỮ LIỆU MẪU
--- Người thực hiện: Đinh Hữu Phúc
 -- Nạp SAU khi đã cài hàm, trigger và thủ tục: trigger 2.2.2 tự tính ThanhTien, TienHang,
 -- SoTienGiamThanhVien, TongPhaiTra, TongChiTieu, hạng; trigger 1.1 tự giữ/trừ tồn kho.
 -- Đơn hàng chèn theo đúng quy trình: tạo đơn 'Mới tạo' -> chi tiết -> phiếu -> thanh toán

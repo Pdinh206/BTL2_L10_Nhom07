@@ -1,6 +1,5 @@
 -- =====================================================================
 -- 1.1 TRIGGER RÀNG BUỘC: đơn hàng, tồn kho, thanh toán (RB1, RB2, RB4, RB6, RB14)
--- Người thực hiện: Nguyễn Hoài Phú
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;

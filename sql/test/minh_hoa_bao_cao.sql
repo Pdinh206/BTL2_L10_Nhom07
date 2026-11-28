@@ -84,7 +84,7 @@ UPDATE DON_HANG SET GhiChu = 'Khách hài lòng' WHERE MaDon = 20;
 SELECT 'B8 Sau sửa ghi chú' AS Buoc, k.TongChiTieu, h.TenHang FROM KHACH_HANG k JOIN HANG_THANH_VIEN h USING (MaHang) WHERE k.MaTaiKhoan = 7;
 SELECT 'B9 Tồn kho SP6 tại CH4 sau khi xuất 2 máy' AS Buoc, SoLuongCo, SoLuongGiu FROM TON_KHO WHERE MaCuaHang = 4 AND MaSanPham = 6;
 
--- ---------- 2.2.2: tiền giảm của phiếu được tính lại khi đơn Mới tạo thay đổi (sửa khi ghép) ----------
+-- ---------- 2.2.2: tiền giảm của phiếu được tính lại khi đơn Mới tạo thay đổi ----------
 SELECT 'P1 Đơn mới 31 (1 AirPods 5.690.000) gắn phiếu CPS-NEW300: tối thiểu 3.000.000, giảm 300.000' AS Buoc;
 INSERT INTO DON_HANG (MaDon, ThoiDiemDat, TenNguoiNhan, SDT, HinhThucNhanHang, PhiGiaoHang, MaTK_KhachHang, MaCuaHang)
 VALUES (31, '2026-11-25 11:00:00', 'Đặng Thùy Linh', '0399123457', 'Nhận tại cửa hàng', 0, 7, 4);

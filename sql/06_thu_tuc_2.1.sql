@@ -1,22 +1,9 @@
 -- =====================================================================
 -- 2.1 THỦ TỤC THÊM / SỬA / XÓA TRÊN BẢNG SAN_PHAM
--- Người thực hiện: Hồ Lê Ngọc Quang
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- =====================================================================
--- 2.1 THỦ TỤC THÊM / SỬA / XÓA TRÊN BẢNG SAN_PHAM          (Quang)
---   sp_KiemTraSanPham : kiểm tra dữ liệu, dùng chung cho thêm và sửa
---   sp_ThemSanPham    : thêm sản phẩm mới
---   sp_SuaSanPham     : sửa thông tin sản phẩm
---   sp_XoaSanPham     : xóa sản phẩm nhập nhầm (chưa phát sinh giao dịch)
--- Chạy trên database cellphones_btl2 (schema.sql của Phúc).
--- Mọi lỗi báo bằng SIGNAL SQLSTATE '45000' kèm câu tiếng Việt nói rõ sai gì.
--- Giá hiển thị trong câu lỗi theo dạng 25.000.000.
--- Tham số chuỗi khai báo rộng hơn cột để thủ tục tự báo "quá dài" bằng câu
--- dễ hiểu, thay vì MySQL báo lỗi Data too long chung chung.
--- =====================================================================
 -- ---------------------------------------------------------------------
 -- sp_KiemTraSanPham
 -- p_MaSanPham = NULL khi thêm mới; khi sửa là mã sản phẩm đang sửa
@@ -45,7 +32,6 @@ BEGIN
     DECLARE v_trangThai VARCHAR(20);
     DECLARE v_tenDM     VARCHAR(100);
 
-    -- Tên sản phẩm
     IF p_TenHienThi IS NULL OR TRIM(p_TenHienThi) = '' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Tên sản phẩm không được để trống';
     END IF;
@@ -146,14 +132,12 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- Bảo hành (tháng) không âm
     IF p_ThoiGianBaoHanh IS NULL OR p_ThoiGianBaoHanh < 0 THEN
         SET v_msg = CONCAT('Thời gian bảo hành không được âm (đang nhập ', IFNULL(p_ThoiGianBaoHanh, 'trống'), ' tháng)');
         SET v_msg = LEFT(v_msg, 128);
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- Tình trạng máy: Mới hoặc Cũ
     IF p_TinhTrang IS NULL OR p_TinhTrang NOT IN ('Mới', 'Cũ') THEN
         SET v_msg = CONCAT('Tình trạng "', LEFT(IFNULL(p_TinhTrang, ''), 30), '" không hợp lệ, chỉ nhận: Mới, Cũ');
         SET v_msg = LEFT(v_msg, 128);
@@ -285,13 +269,8 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- sp_XoaSanPham
--- Mục đích: gỡ sản phẩm nhập nhầm (sai SKU, tạo trùng...) khi nó CHƯA
--- phát sinh giao dịch nào. Được xóa khi: chưa nằm trong đơn hàng nào,
--- không nằm trong giỏ hàng nào, chưa có đánh giá và không còn máy tồn kho.
--- Sản phẩm đã bán thì phải giữ lại để đơn hàng, bảo hành, doanh thu cũ
--- còn tra cứu được -> báo lỗi và gợi ý chuyển sang 'Ngừng kinh doanh'.
--- Khi xóa được: xóa luôn ảnh và các dòng tồn kho bằng 0 của sản phẩm.
+-- sp_XoaSanPham: chỉ xóa sản phẩm nhập nhầm, chưa có trong đơn hàng, giỏ hàng, đánh giá
+-- và không còn tồn kho; sản phẩm đã bán thì báo lỗi, gợi ý chuyển sang 'Ngừng kinh doanh'.
 -- ---------------------------------------------------------------------
 DROP PROCEDURE IF EXISTS sp_XoaSanPham;
 DELIMITER $$

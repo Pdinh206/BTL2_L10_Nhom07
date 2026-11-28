@@ -1,6 +1,5 @@
 -- =====================================================================
 -- 1.1 TẠO BẢNG (22 bảng) - CSDL cellphones_btl2, MySQL 8.0
--- Người thực hiện: Đinh Hữu Phúc
 -- =====================================================================
 SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS cellphones_btl2;
@@ -9,7 +8,6 @@ CREATE DATABASE cellphones_btl2
   COLLATE utf8mb4_0900_as_ci;   
 USE cellphones_btl2;
 
--- Bảng Hạng thành viên
 CREATE TABLE HANG_THANH_VIEN (
   MaHang          INT            NOT NULL AUTO_INCREMENT,
   TenHang         VARCHAR(30)    NOT NULL,
@@ -25,7 +23,6 @@ CREATE TABLE HANG_THANH_VIEN (
   CONSTRAINT CK_HANG_MucToiDa   CHECK (MucGiamToiDa >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Tài khoản
 CREATE TABLE TAI_KHOAN (
   MaTaiKhoan          INT           NOT NULL AUTO_INCREMENT,
   ThuDienTu           VARCHAR(100)  NOT NULL,
@@ -41,7 +38,6 @@ CREATE TABLE TAI_KHOAN (
   CONSTRAINT CK_TK_SDT        CHECK (SoDienThoai REGEXP '^0[0-9]{9,10}$')
 ) ENGINE = InnoDB;
 
--- Bảng Cửa hàng
 CREATE TABLE CUA_HANG (
   MaCuaHang           INT           NOT NULL AUTO_INCREMENT,
   Ten                 VARCHAR(100)  NOT NULL,
@@ -56,7 +52,6 @@ CREATE TABLE CUA_HANG (
   CONSTRAINT CK_CH_TrangThai CHECK (TrangThaiHoatDong IN ('Đang hoạt động', 'Tạm đóng'))
 ) ENGINE = InnoDB;
 
--- Bảng Nhân viên
 CREATE TABLE NHAN_VIEN (
   MaTaiKhoan      INT           NOT NULL,
   MaNhanVien      VARCHAR(10)   NOT NULL,
@@ -74,7 +69,6 @@ CREATE TABLE NHAN_VIEN (
                                                       'Chăm sóc khách hàng', 'Bán hàng'))
 ) ENGINE = InnoDB;
 
--- Bảng Khách hàng
 CREATE TABLE KHACH_HANG (
   MaTaiKhoan      INT            NOT NULL,
   MaKhachHang     VARCHAR(10)    NOT NULL,
@@ -92,7 +86,6 @@ CREATE TABLE KHACH_HANG (
   CONSTRAINT CK_KH_ChiTieu   CHECK (TongChiTieu >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Địa chỉ nhận hàng
 CREATE TABLE DIA_CHI_NHAN_HANG (
   MaTaiKhoan  INT           NOT NULL,
   DiaChi      VARCHAR(255)  NOT NULL,
@@ -100,7 +93,6 @@ CREATE TABLE DIA_CHI_NHAN_HANG (
   CONSTRAINT FK_DC_KhachHang      FOREIGN KEY (MaTaiKhoan) REFERENCES KHACH_HANG (MaTaiKhoan)
 ) ENGINE = InnoDB;
 
--- Bảng Danh mục
 CREATE TABLE DANH_MUC (
   MaDanhMuc       INT           NOT NULL AUTO_INCREMENT,
   Ten             VARCHAR(100)  NOT NULL,
@@ -116,7 +108,6 @@ CREATE TABLE DANH_MUC (
   CONSTRAINT CK_DM_ThuTu     CHECK (ThuTu >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Sản phẩm
 CREATE TABLE SAN_PHAM (
   MaSanPham           INT            NOT NULL AUTO_INCREMENT,
   MaSKU               VARCHAR(30)    NOT NULL,
@@ -144,7 +135,6 @@ CREATE TABLE SAN_PHAM (
   CONSTRAINT CK_SP_TrangThai  CHECK (TrangThaiKinhDoanh IN ('Đang kinh doanh', 'Ngừng kinh doanh'))
 ) ENGINE = InnoDB;
 
--- Bảng Ảnh sản phẩm
 CREATE TABLE ANH_SAN_PHAM (
   MaSanPham   INT           NOT NULL,
   DiaChiAnh   VARCHAR(255)  NOT NULL,
@@ -152,7 +142,6 @@ CREATE TABLE ANH_SAN_PHAM (
   CONSTRAINT FK_ANH_SanPham  FOREIGN KEY (MaSanPham) REFERENCES SAN_PHAM (MaSanPham)
 ) ENGINE = InnoDB;
 
--- Bảng Tồn kho
 CREATE TABLE TON_KHO (
   MaCuaHang         INT       NOT NULL,
   MaSanPham         INT       NOT NULL,
@@ -168,7 +157,6 @@ CREATE TABLE TON_KHO (
   CONSTRAINT CK_TKHO_TonToiThieu CHECK (MucTonToiThieu >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Giỏ hàng
 CREATE TABLE GIO_HANG (
   MaGio             INT          NOT NULL AUTO_INCREMENT,
   ThoiDiemTao       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -181,7 +169,6 @@ CREATE TABLE GIO_HANG (
   CONSTRAINT CK_GH_ThoiDiem   CHECK (ThoiDiemCapNhat >= ThoiDiemTao)
 ) ENGINE = InnoDB;
 
--- Bảng Mục giỏ hàng
 CREATE TABLE MUC_GIO_HANG (
   MaGio           INT            NOT NULL,
   SoDong          INT            NOT NULL,
@@ -197,7 +184,6 @@ CREATE TABLE MUC_GIO_HANG (
   CONSTRAINT CK_MGH_DonGia     CHECK (DonGiaLucThem > 0)
 ) ENGINE = InnoDB;
 
--- Bảng Phiếu giảm giá
 CREATE TABLE PHIEU_GIAM_GIA (
   MaPhieu             VARCHAR(20)    NOT NULL,
   TenChuongTrinh      VARCHAR(150)   NOT NULL,
@@ -221,7 +207,6 @@ CREATE TABLE PHIEU_GIAM_GIA (
   CONSTRAINT CK_PGG_TrangThai  CHECK (TrangThai IN ('Hoạt động', 'Tạm dừng'))
 ) ENGINE = InnoDB;
 
--- Bảng Phiếu dành cho hạng
 CREATE TABLE PHIEU_DANH_CHO_HANG (
   MaPhieu   VARCHAR(20)  NOT NULL,
   MaHang    INT          NOT NULL,
@@ -230,7 +215,6 @@ CREATE TABLE PHIEU_DANH_CHO_HANG (
   CONSTRAINT FK_PDCH_Hang   FOREIGN KEY (MaHang)  REFERENCES HANG_THANH_VIEN (MaHang)
 ) ENGINE = InnoDB;
 
--- Bảng Đơn hàng
 CREATE TABLE DON_HANG (
   MaDon                 INT            NOT NULL AUTO_INCREMENT,
   ThoiDiemDat           DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -268,7 +252,6 @@ CREATE TABLE DON_HANG (
   CONSTRAINT CK_DH_TongPhaiTra CHECK (TongPhaiTra >= 0)   -- RB3
 ) ENGINE = InnoDB;
 
--- Bảng Áp dụng phiếu
 CREATE TABLE AP_DUNG (
   MaDon     INT          NOT NULL,
   MaPhieu   VARCHAR(20)  NOT NULL,
@@ -277,7 +260,6 @@ CREATE TABLE AP_DUNG (
   CONSTRAINT FK_AD_Phieu    FOREIGN KEY (MaPhieu) REFERENCES PHIEU_GIAM_GIA (MaPhieu)
 ) ENGINE = InnoDB;
 
--- Bảng Chi tiết đơn hàng
 CREATE TABLE CHI_TIET_DON_HANG (
   MaDon             INT            NOT NULL,
   SoDong            INT            NOT NULL,
@@ -296,7 +278,6 @@ CREATE TABLE CHI_TIET_DON_HANG (
   CONSTRAINT CK_CTDH_ThanhTien CHECK (ThanhTien >= 0)
 ) ENGINE = InnoDB;
 
--- Bảng Thanh toán
 CREATE TABLE THANH_TOAN (
   MaGiaoDich            VARCHAR(20)    NOT NULL,
   PhuongThucThanhToan   VARCHAR(20)    NOT NULL,
@@ -319,7 +300,6 @@ CREATE TABLE THANH_TOAN (
   CONSTRAINT CK_TT_ThoiDiem    CHECK (ThoiDiemHoanTat IS NULL OR ThoiDiemHoanTat >= ThoiDiemTao)
 ) ENGINE = InnoDB;
 
--- Bảng Giao vận
 CREATE TABLE GIAO_VAN (
   MaVanDon          VARCHAR(30)   NOT NULL,
   DonViVanChuyen    VARCHAR(50)   NOT NULL,
@@ -336,7 +316,6 @@ CREATE TABLE GIAO_VAN (
   CONSTRAINT CK_GV_ThucTe     CHECK ((GiaoThucTe IS NULL) = (TrangThai <> 'Đã giao'))      -- RB5
 ) ENGINE = InnoDB;
 
--- Bảng Bảo hành
 CREATE TABLE BAO_HANH (
   MaBaoHanh         INT           NOT NULL AUTO_INCREMENT,
   SerialIMEI        VARCHAR(30)   NOT NULL,
@@ -358,7 +337,6 @@ CREATE TABLE BAO_HANH (
   CONSTRAINT CK_BH_Ngay       CHECK (NgayHetHan > NgayBatDau)   -- RB12
 ) ENGINE = InnoDB;
 
--- Bảng Đánh giá
 CREATE TABLE DANH_GIA (
   MaDanhGia         INT           NOT NULL AUTO_INCREMENT,
   SoSao             TINYINT       NOT NULL,
@@ -380,7 +358,6 @@ CREATE TABLE DANH_GIA (
   CONSTRAINT CK_DG_ThoiDiem   CHECK (ThoiDiemDuyet IS NULL OR ThoiDiemDuyet >= ThoiDiemGui)
 ) ENGINE = InnoDB;
 
--- Bảng Hình minh họa
 CREATE TABLE HINH_MINH_HOA (
   MaDanhGia     INT           NOT NULL,
   DuongDanHinh  VARCHAR(255)  NOT NULL,

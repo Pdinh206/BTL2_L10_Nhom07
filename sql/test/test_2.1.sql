@@ -1,14 +1,7 @@
 -- =====================================================================
--- TEST 2.1 – sp_ThemSanPham, sp_SuaSanPham, sp_XoaSanPham      (Quang)
--- Dùng dữ liệu mẫu trong schema.sql của Phúc (database cellphones_btl2).
--- Chạy sau: schema + dữ liệu mẫu -> 2.1.sql.
---
--- MySQL Workbench mặc định dừng ở lỗi đầu tiên. Để chạy hết file:
---   menu Query -> bật "Continue on SQL Script Error", rồi Execute (Ctrl+Shift+Enter).
--- Hoặc chạy từng ca: đặt con trỏ vào câu CALL rồi Ctrl+Enter.
--- Dòng lệnh: mysql --force -u <user> -p < test_2.1.sql
---
--- Cả file nằm trong 1 giao dịch và ROLLBACK ở cuối, không làm đổi dữ liệu mẫu.
+-- TEST 2.1 – sp_ThemSanPham, sp_SuaSanPham, sp_XoaSanPham
+-- Chạy sau BTL2_L10_Nhom07.sql: mysql --force -u root -p --default-character-set=utf8mb4 cellphones_btl2 < <tệp>
+-- Workbench: bật Query > Continue on SQL Script Error để chạy hết tệp. Cả tệp ROLLBACK ở cuối.
 -- =====================================================================
 USE cellphones_btl2;
 SET NAMES utf8mb4;

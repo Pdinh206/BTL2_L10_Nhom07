@@ -1,4 +1,4 @@
--- Chạy sau 2.3.sql trên dữ liệu mẫu của BTL2.
+-- Chạy sau BTL2_L10_Nhom07.sql.
 -- MySQL Workbench: chạy từng CALL [SAI] để quan sát lỗi 45000.
 SET NAMES utf8mb4;
 USE cellphones_btl2;

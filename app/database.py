@@ -24,7 +24,7 @@ def run_sql(sql, *, raw=True):
         ]
     )
     command = [
-        # Bỏ --no-login-paths: tùy chọn này chỉ có từ MySQL 8.4, MySQL 8.0 báo lỗi "unknown option".
+        # Không dùng --no-login-paths: MySQL 8.0 chưa có tùy chọn này.
         os.getenv("MYSQL_BIN", "mysql"), "--no-defaults", *transport,
         "--user=" + os.getenv("DB_USER", "root"),
         "--database=" + os.getenv("DB_NAME", "cellphones_btl2"), "--connect-timeout=4",

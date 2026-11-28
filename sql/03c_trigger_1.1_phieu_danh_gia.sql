@@ -1,36 +1,10 @@
 -- =====================================================================
 -- 1.1 TRIGGER RÀNG BUỘC: phiếu giảm giá, đánh giá (RB7, RB8)
--- Người thực hiện: Nguyễn Đỗ Bảo Long
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- =====================================================================
--- 1.1 TRIGGER RÀNG BUỘC NGỮ NGHĨA (phần của Long) – 4 trigger
---   RB7 : trg_ApDung_KiemTra   (BEFORE INSERT ON AP_DUNG)
---   RB7 : trg_ApDung_GhiGiam   (AFTER INSERT ON AP_DUNG)
---   RB8 : trg_DanhGia_Insert   (BEFORE INSERT ON DANH_GIA)
---   RB8 : trg_DanhGia_Update   (BEFORE UPDATE ON DANH_GIA)
--- 
--- Nội dung Ràng buộc 7 (BTL1):
---   "Điều kiện áp dụng phiếu giảm giá. Phiếu Giảm Giá chỉ được áp dụng khi
---    thời điểm đặt Đơn Hàng nằm trong khoảng thời gian hiệu lực của phiếu,
---    phiếu đang hoạt động, còn lượt sử dụng, giá trị đơn đạt mức tối thiểu
---    và hạng thành viên của Khách Hàng nằm trong các hạng mà phiếu dành cho.
---    Mỗi Đơn Hàng chỉ được sử dụng tối đa một Phiếu Giảm Giá. Số tiền giảm
---    không được vượt quá mức giảm tối đa của phiếu và không được vượt quá
---    tiền hàng của đơn."
---
--- Nội dung Ràng buộc 8 (BTL1):
---   "Đánh giá từ giao dịch hợp lệ. Khách Hàng chỉ được tạo Đánh Giá cho một
---    Sản Phẩm nếu khách hàng đó có ít nhất một Đơn Hàng đã hoàn tất chứa
---    Sản Phẩm tương ứng."
---
--- Lưu ý: Chạy file 2.4.sql trước file này vì trg_ApDung_KiemTra và
---        trg_ApDung_GhiGiam có gọi hàm fn_TinhTienGiamPhieu.
--- Database: cellphones_btl2
--- =====================================================================
--- Xóa các trigger phụ cũ (nếu từng chạy bản trước) để giữ đúng 4 trigger theo phân công
+-- Xóa trigger cũ nếu có
 DROP TRIGGER IF EXISTS trg_ApDung_HuyPhieu;
 DROP TRIGGER IF EXISTS trg_ApDung_ChanSua;
 
@@ -39,18 +13,8 @@ DROP TRIGGER IF EXISTS trg_ApDung_ChanSua;
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- 1. trg_ApDung_KiemTra (BEFORE INSERT ON AP_DUNG)
--- Mục đích: Kiểm tra toàn diện điều kiện áp dụng phiếu giảm giá theo RB7
---           và gọi hàm fn_TinhTienGiamPhieu (ra 0 thì chặn không cho vào AP_DUNG):
---   - Đơn hàng phải tồn tại và đang ở trạng thái 'Mới tạo'.
---   - Mỗi Đơn Hàng chỉ được sử dụng tối đa một Phiếu Giảm Giá.
---   - Phiếu Giảm Giá phải tồn tại và đang hoạt động.
---   - Thời điểm đặt Đơn Hàng nằm trong khoảng thời gian hiệu lực của phiếu.
---   - Phiếu còn lượt sử dụng (SoLuotDaDung < SoLuotPhatHanh).
---   - Giá trị đơn (TienHang) đạt mức tối thiểu (GiaTriDonToiThieu).
---   - Hạng thành viên của Khách Hàng nằm trong các hạng mà phiếu dành cho.
---   - Gọi hàm fn_TinhTienGiamPhieu: nếu trả về 0 thì chặn không cho gắn vào AP_DUNG
---     (phiếu vẫn giữ nguyên lượt trong PHIEU_GIAM_GIA, đơn hàng giữ SoTienGiamCapDon = 0).
+-- trg_ApDung_KiemTra (BEFORE INSERT ON AP_DUNG): kiểm tra điều kiện áp dụng phiếu (RB7),
+-- gọi fn_TinhTienGiamPhieu; trả về 0 thì chặn không cho gắn phiếu.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_ApDung_KiemTra;
 DELIMITER $$
@@ -77,7 +41,6 @@ BEGIN
     DECLARE v_tienGiam         DECIMAL(15,0) DEFAULT 0;
     DECLARE v_msg              VARCHAR(255);
 
-    -- 1. Kiểm tra đơn hàng có tồn tại không
     SELECT TrangThaiXuLy, ThoiDiemDat, MaTK_KhachHang, TienHang
     INTO v_trangThaiDon, v_thoiDiemDat, v_maKH, v_tienHang
     FROM DON_HANG
@@ -89,7 +52,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- Chỉ đơn hàng ở trạng thái 'Mới tạo' mới được áp dụng phiếu giảm giá
     IF v_trangThaiDon <> 'Mới tạo' THEN
         SET v_msg = CONCAT('Đơn hàng #', NEW.MaDon, ' đang ở trạng thái "', v_trangThaiDon,
                            '", chỉ đơn "Mới tạo" mới được áp dụng phiếu giảm giá (RB7).');
@@ -97,7 +59,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 2. Mỗi Đơn Hàng chỉ được sử dụng tối đa một Phiếu Giảm Giá (RB7)
     SELECT MaPhieu INTO v_phieuDaCo
     FROM AP_DUNG
     WHERE MaDon = NEW.MaDon
@@ -119,7 +80,6 @@ BEGIN
         WHERE MaDon = NEW.MaDon;
     END IF;
 
-    -- 3. Kiểm tra sự tồn tại và các điều kiện của Phiếu Giảm Giá (RB7)
     SELECT TenChuongTrinh, TrangThai, ThoiDiemBatDau, ThoiDiemKetThuc,
            SoLuotPhatHanh, SoLuotDaDung, GiaTriDonToiThieu
     INTO v_tenPhieu, v_trangThaiPhieu, v_batDau, v_ketThuc,
@@ -133,7 +93,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.1. Phiếu phải đang hoạt động (RB7)
     IF v_trangThaiPhieu <> 'Hoạt động' THEN
         SET v_msg = CONCAT('Phiếu "', NEW.MaPhieu, '" đang ở trạng thái "', v_trangThaiPhieu,
                            '", không thể áp dụng (RB7).');
@@ -141,7 +100,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.2. Thời điểm đặt Đơn Hàng nằm trong khoảng thời gian hiệu lực của phiếu (RB7)
     IF v_thoiDiemDat < v_batDau OR v_thoiDiemDat > v_ketThuc THEN
         SET v_msg = CONCAT('Thời điểm đặt đơn ', DATE_FORMAT(v_thoiDiemDat, '%d/%m/%Y %H:%i'),
                            ' nằm ngoài hạn hiệu lực của phiếu "', NEW.MaPhieu, '" (RB7).');
@@ -149,7 +107,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.3. Phiếu còn lượt sử dụng (RB7)
     IF v_daDung >= v_phatHanh THEN
         SET v_msg = CONCAT('Phiếu "', NEW.MaPhieu, '" đã hết lượt sử dụng (đã dùng ',
                            v_daDung, '/', v_phatHanh, ' lượt) (RB7).');
@@ -157,7 +114,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.4. Giá trị đơn đạt mức tối thiểu (RB7)
     IF v_tienHang < v_donToiThieu THEN
         SET v_msg = CONCAT('Tiền hàng ', FORMAT(v_tienHang, 0, 'vi_VN'),
                            'đ chưa đạt mức tối thiểu ', FORMAT(v_donToiThieu, 0, 'vi_VN'),
@@ -166,7 +122,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 3.5. Hạng thành viên của Khách Hàng nằm trong các hạng mà phiếu dành cho (RB7)
     SELECT MaHang INTO v_maHangKH
     FROM KHACH_HANG
     WHERE MaTaiKhoan = v_maKH;
@@ -183,8 +138,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- 4. Gọi hàm 2.4b fn_TinhTienGiamPhieu theo đúng thời điểm đặt đơn;
-    --    nếu trả về 0 thì chặn không cho chèn vào bảng AP_DUNG (RB7)
     SET @ap_dung_thoi_diem_dat = v_thoiDiemDat;
     SET v_tienGiam = fn_TinhTienGiamPhieu(NEW.MaPhieu, v_maKH, v_tienHang);
     SET @ap_dung_thoi_diem_dat = NULL;
@@ -199,12 +152,8 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- 2. trg_ApDung_GhiGiam (AFTER INSERT ON AP_DUNG)
--- Mục đích: Sau khi gắn phiếu vào đơn hàng thành công (RB7):
---   - Gọi hàm fn_TinhTienGiamPhieu để tính số tiền giảm (đảm bảo không
---     vượt quá mức giảm tối đa của phiếu và không vượt quá tiền hàng của đơn).
---   - Ghi số tiền giảm vào DON_HANG.SoTienGiamCapDon (và cập nhật TongPhaiTra).
---   - Tăng số lượt đã dùng của phiếu (PHIEU_GIAM_GIA.SoLuotDaDung + 1).
+-- trg_ApDung_GhiGiam (AFTER INSERT ON AP_DUNG): ghi tiền giảm vào DON_HANG.SoTienGiamCapDon
+-- và tăng số lượt đã dùng của phiếu.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_ApDung_GhiGiam;
 DELIMITER $$
@@ -217,7 +166,6 @@ BEGIN
     DECLARE v_tienHang     DECIMAL(15,0);
     DECLARE v_tienGiam     DECIMAL(15,0) DEFAULT 0;
 
-    -- Lấy thông tin khách hàng, thời điểm đặt và tiền hàng của đơn
     SELECT MaTK_KhachHang, ThoiDiemDat, TienHang
     INTO v_maKH, v_thoiDiemDat, v_tienHang
     FROM DON_HANG
@@ -230,20 +178,15 @@ BEGIN
         WHERE MaDon = NEW.MaDon;
     END IF;
 
-    -- Gọi hàm 2.4b fn_TinhTienGiamPhieu theo thời điểm đặt đơn
     SET @ap_dung_thoi_diem_dat = v_thoiDiemDat;
     SET v_tienGiam = fn_TinhTienGiamPhieu(NEW.MaPhieu, v_maKH, v_tienHang);
     SET @ap_dung_thoi_diem_dat = NULL;
 
-    -- Ghi số tiền giảm vào DON_HANG.SoTienGiamCapDon và cập nhật TongPhaiTra
-    -- (Nếu đã cài trigger 2.2.2 của Phú thì trigger BEFORE UPDATE trên DON_HANG
-    --  của Phú cũng sẽ tự tính lại TongPhaiTra theo đúng công thức này)
     UPDATE DON_HANG
        SET SoTienGiamCapDon = COALESCE(v_tienGiam, 0),
            TongPhaiTra      = GREATEST(TienHang - SoTienGiamThanhVien - COALESCE(v_tienGiam, 0) + PhiGiaoHang, 0)
      WHERE MaDon = NEW.MaDon;
 
-    -- Tăng số lượt đã dùng của phiếu lên 1
     UPDATE PHIEU_GIAM_GIA
        SET SoLuotDaDung = SoLuotDaDung + 1
      WHERE MaPhieu = NEW.MaPhieu;
@@ -255,10 +198,7 @@ DELIMITER ;
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- 3. trg_DanhGia_Insert (BEFORE INSERT ON DANH_GIA)
--- Mục đích: Kiểm tra RB8 - Khách Hàng chỉ được tạo Đánh Giá cho một
---           Sản Phẩm nếu khách hàng đó có ít nhất một Đơn Hàng đã
---           Hoàn tất chứa Sản Phẩm tương ứng.
+-- trg_DanhGia_Insert (RB8): chỉ đánh giá sản phẩm đã mua trong một đơn đã hoàn tất.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_DanhGia_Insert;
 DELIMITER $$
@@ -269,7 +209,6 @@ BEGIN
     DECLARE v_daMua INT DEFAULT 0;
     DECLARE v_msg   VARCHAR(255);
 
-    -- Kiểm tra khách hàng có đơn hoàn tất nào chứa sản phẩm này không
     SELECT COUNT(*) INTO v_daMua
     FROM DON_HANG d
     JOIN CHI_TIET_DON_HANG ct ON ct.MaDon = d.MaDon
@@ -288,10 +227,7 @@ END$$
 DELIMITER ;
 
 -- ---------------------------------------------------------------------
--- 4. trg_DanhGia_Update (BEFORE UPDATE ON DANH_GIA)
--- Mục đích: Kiểm tra RB8 khi cập nhật Đánh Giá - nếu thay đổi khách hàng
---           hoặc sản phẩm của đánh giá thì khách hàng mới cũng phải có
---           ít nhất một Đơn Hàng đã Hoàn tất chứa sản phẩm đó.
+-- trg_DanhGia_Update (RB8): kiểm tra lại khi đổi khách hàng hoặc sản phẩm của đánh giá.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_DanhGia_Update;
 DELIMITER $$

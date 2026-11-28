@@ -1,14 +1,7 @@
 -- =====================================================================
--- TEST 1.1 – 7 trigger ràng buộc của Quang
--- Dùng dữ liệu mẫu trong schema.sql của Phúc (database cellphones_btl2).
--- Chạy sau: schema + dữ liệu mẫu -> 1.1_trigger_quang.sql.
---
--- MySQL Workbench mặc định dừng ở lỗi đầu tiên. Để chạy hết file:
---   menu Query -> bật "Continue on SQL Script Error", rồi Execute (Ctrl+Shift+Enter).
--- Hoặc chạy từng ca: đặt con trỏ vào câu lệnh rồi Ctrl+Enter.
--- Dòng lệnh: mysql --force -u <user> -p < test_1.1_quang.sql
---
--- Mỗi trigger có ít nhất 1 ca đúng và 1 ca sai. Cả file ROLLBACK ở cuối.
+-- TEST 1.1 – trigger giao vận, chuyên biệt hóa tài khoản, danh mục, giỏ hàng
+-- Chạy sau BTL2_L10_Nhom07.sql: mysql --force -u root -p --default-character-set=utf8mb4 cellphones_btl2 < <tệp>
+-- Workbench: bật Query > Continue on SQL Script Error để chạy hết tệp. Cả tệp ROLLBACK ở cuối.
 -- =====================================================================
 USE cellphones_btl2;
 SET NAMES utf8mb4;

@@ -1,6 +1,5 @@
 -- =====================================================================
 -- 2.2.2 TRIGGER TÍNH THUỘC TÍNH DẪN XUẤT TongPhaiTra (RB3, RB11)
--- Người thực hiện: Nguyễn Hoài Phú
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;

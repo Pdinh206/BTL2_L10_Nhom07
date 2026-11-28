@@ -2,14 +2,6 @@
 
 Đề tài: **Hệ thống quản lý bán lẻ trực tuyến CellphoneS**. CSDL `cellphones_btl2` trên MySQL 8.0 gồm 22 bảng, 27 trigger, 6 thủ tục, 2 hàm, kèm ứng dụng web Flask 3 màn hình.
 
-| Thành viên | Phần phụ trách |
-|---|---|
-| Đinh Hữu Phúc | 1.1 Tạo bảng, 1.2 Dữ liệu mẫu, 2.2.1 Trigger bảo hành |
-| Nguyễn Hoài Phú | 2.2.2 Trigger dẫn xuất, trigger ràng buộc đơn hàng – tồn kho – thanh toán |
-| Hồ Lê Ngọc Quang | 2.1 Thủ tục thêm/sửa/xóa, trigger ràng buộc giao vận – danh mục – giỏ hàng |
-| Nguyễn Đỗ Bảo Long | 2.4 Hàm, trigger ràng buộc phiếu giảm giá – đánh giá |
-| Nguyễn Quốc Thắng | 2.3 Thủ tục truy vấn, 3 Ứng dụng |
-
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |

@@ -1,11 +1,9 @@
 -- =====================================================================
 -- 2.3 THỦ TỤC TRUY VẤN: sp_TimSanPhamConHang, sp_ThongKeDoanhThuCuaHang
--- Người thực hiện: Nguyễn Quốc Thắng
 -- =====================================================================
 SET NAMES utf8mb4;
 USE cellphones_btl2;
 
--- Mục 2.3 – Hai thủ tục truy vấn của Thắng
 DROP PROCEDURE IF EXISTS sp_TimSanPhamConHang;
 DROP PROCEDURE IF EXISTS sp_ThongKeDoanhThuCuaHang;
 DELIMITER $$
