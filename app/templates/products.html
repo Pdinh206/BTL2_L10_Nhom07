@@ -1,0 +1,150 @@
+{% extends "layout.html" %}
+{% macro field_attrs(key) -%}
+  {%- if key in errors %} aria-invalid="true" aria-describedby="{{ key }}-error"{% endif -%}
+{%- endmacro %}
+{% macro field_error(key) -%}
+  {%- if key in errors %}<span class="field-error" id="{{ key }}-error">{{ errors[key] }}</span>{% endif -%}
+{%- endmacro %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <h1>Quản lý sản phẩm</h1>
+      <p>Thêm mới hoặc cập nhật thông tin sản phẩm trong cửa hàng.</p>
+    </div>
+    {% if from_list %}
+    <a class="button secondary" href="{{ list_url }}">Về danh sách</a>
+    {% elif product_id %}<a class="button primary" href="{{ url_for('products') }}">+ Thêm mới</a>{% endif %}
+  </div>
+  {% for message in get_flashed_messages() %}
+    <div class="notice success" role="status">{{ message }}</div>
+  {% endfor %}
+  {% if database_error %}<div class="notice error" role="alert">{{ database_error }}</div>{% endif %}
+  {% if errors %}<div class="notice error" role="alert">Hãy kiểm tra {{ errors|length }} trường được đánh dấu bên dưới.</div>{% endif %}
+
+  <div class="workspace">
+    <section class="panel editor" aria-labelledby="editor-title">
+      <div class="panel-heading">
+        <h2 id="editor-title">{{ 'Sửa sản phẩm' if product_id else 'Thêm sản phẩm' }}</h2>
+        {% if product_id %}<p>{{ existing.TenHienThi }}</p>{% endif %}
+      </div>
+
+      <form class="editor-form" method="post" action="{{ url_for('products', product_id=product_id, **editor_parameters) }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <fieldset>
+          <legend>Thông tin sản phẩm</legend>
+          <div class="fields">
+            {% for key, label, max_length in (text_fields[1], text_fields[0]) + text_fields[2:] %}
+              <label for="{{ key }}" class="{{ 'wide' if key == 'TenHienThi' else '' }}">
+                {{ label }}
+                <input id="{{ key }}" name="{{ key }}" value="{{ values.get(key, '') }}" maxlength="{{ max_length }}"
+                       {{ field_attrs(key) }} {% if key == 'MaSKU' %}pattern="[A-Z0-9\-]+" spellcheck="false"
+                       title="Chữ in hoa, chữ số và dấu gạch ngang" placeholder="VD: IP15-128-DEN"{% endif %} required>
+                {{ field_error(key) }}
+              </label>
+              {% if key == 'MaSKU' %}
+              <label for="MaDanhMuc">
+                Danh mục
+                <select id="MaDanhMuc" name="MaDanhMuc" required {{ field_attrs('MaDanhMuc') }}>
+                  <option value="">Chọn danh mục</option>
+                  {% for category in categories %}
+                  <option value="{{ category.MaDanhMuc }}"
+                    {% if values.get('MaDanhMuc')|string == category.MaDanhMuc|string %}selected{% endif %}
+                    {% if category.TrangThai != 'Hiển thị' %}disabled{% endif %}>{{ category.Ten }}{% if category.TrangThai != 'Hiển thị' %} (đang ẩn){% endif %}</option>
+                  {% endfor %}
+                </select>
+                {{ field_error('MaDanhMuc') }}
+              </label>
+              {% endif %}
+            {% endfor %}
+            <label for="TinhTrang">
+              Tình trạng
+              <select id="TinhTrang" name="TinhTrang" required {{ field_attrs('TinhTrang') }}>
+                {% for condition in conditions %}
+                  <option {% if values.get('TinhTrang') == condition %}selected{% endif %}>{{ condition }}</option>
+                {% endfor %}
+              </select>
+              {{ field_error('TinhTrang') }}
+            </label>
+            {% if product_id %}
+            <label for="TrangThaiKinhDoanh">
+              Trạng thái kinh doanh
+              <select id="TrangThaiKinhDoanh" name="TrangThaiKinhDoanh" required {{ field_attrs('TrangThaiKinhDoanh') }}>
+                {% for status in statuses %}
+                  <option {% if values.get('TrangThaiKinhDoanh') == status %}selected{% endif %}>{{ status }}</option>
+                {% endfor %}
+              </select>
+              {{ field_error('TrangThaiKinhDoanh') }}
+            </label>
+            {% endif %}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Giá và bảo hành</legend>
+          <div class="fields">
+            {% for key, label, lower, upper in [('GiaNiemYet', 'Giá niêm yết (đ)', 1, 999999999999999),
+                                               ('GiaBan', 'Giá bán (đ)', 1, 999999999999999),
+                                               ('ThoiGianBaoHanh', 'Bảo hành (tháng)', 0, 2147483647)] %}
+            <label for="{{ key }}">
+              {{ label }}
+              <input type="number" inputmode="numeric" id="{{ key }}" name="{{ key }}"
+                     min="{{ lower }}" max="{{ upper }}" step="1" value="{{ values.get(key, '') }}"
+                     required {{ field_attrs(key) }}>
+              {{ field_error(key) }}
+            </label>
+            {% endfor %}
+            <label for="MoTa" class="wide">
+              Mô tả <small>Không bắt buộc</small>
+              <textarea id="MoTa" name="MoTa" rows="3" {{ field_attrs('MoTa') }}>{{ values.get('MoTa') or '' }}</textarea>
+              {{ field_error('MoTa') }}
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button class="button primary" name="action" value="save">
+            {{ 'Lưu thay đổi' if product_id else 'Thêm sản phẩm' }}
+          </button>
+          {% if product_id %}<a class="button secondary" href="{{ url_for('products', product_id=product_id, **editor_parameters) }}">Bỏ thay đổi</a>{% endif %}
+        </div>
+      </form>
+    </section>
+
+    <aside class="side">
+      <section class="panel picker" aria-labelledby="picker-title">
+        <h2 id="picker-title">Mở sản phẩm có sẵn</h2>
+        {% if choices %}
+        <form method="get" action="{{ url_for('choose_product') }}">
+          <label for="ma">Sản phẩm</label>
+          <select id="ma" name="ma" required>
+            <option value="">Chọn sản phẩm theo tên hoặc SKU</option>
+            {% for choice in choices %}
+              <option value="{{ choice.MaSanPham }}" {% if choice.MaSanPham == product_id %}selected{% endif %}>{{ choice.MaSKU }} · {{ choice.TenHienThi }}</option>
+            {% endfor %}
+          </select>
+          <button class="button secondary">Mở sản phẩm</button>
+        </form>
+        {% else %}<p>Chưa có sản phẩm trong danh mục.</p>{% endif %}
+      </section>
+
+      {% if product_id %}
+      <section class="panel picker delete-panel" aria-labelledby="delete-title">
+        <h2 id="delete-title">Xóa sản phẩm</h2>
+        {% if confirming %}
+          <p>Xác nhận xóa <strong>{{ existing.MaSKU }}</strong> khỏi danh mục?</p>
+          <form method="post" action="{{ url_for('products', product_id=product_id, xoa=1, **editor_parameters) }}">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <div class="delete-actions">
+              <button class="button danger" name="action" value="delete">Xác nhận xóa</button>
+              <a class="button secondary" href="{{ list_url if from_list else url_for('products', product_id=product_id) }}">Hủy</a>
+            </div>
+          </form>
+        {% else %}
+          <p>Xóa sản phẩm nhập nhầm khi sản phẩm chưa có đơn, giỏ hàng, đánh giá hoặc tồn kho.</p>
+          <a class="button danger-outline" href="{{ url_for('products', product_id=product_id, xoa=1, **editor_parameters) }}#delete-title">Xóa sản phẩm</a>
+        {% endif %}
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "layout.html" %}
+{% block title %}Không thể tải trang{% endblock %}
+{% block content %}
+  <div class="page-heading"><h1>Không thể tải trang</h1></div>
+  <div class="notice error" role="alert">{{ message }}</div>
+  <a class="button secondary" href="{{ url_for('products') }}">Về màn hình sản phẩm</a>
+{% endblock %}

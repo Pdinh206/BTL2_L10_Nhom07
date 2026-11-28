@@ -1,0 +1,154 @@
+{% extends "layout.html" %}
+{% block title %}Thống kê cửa hàng{% endblock %}
+{% macro carry_filters() -%}
+  {% for key, value in filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+{%- endmacro %}
+{% macro alert(key) -%}
+  <p class="notice error report-alert" id="{{ key }}-error" role="alert" {% if key not in errors %}hidden{% endif %}>
+    {{ errors.get(key, '') }}
+  </p>
+{%- endmacro %}
+{% block content %}
+  <div class="page-heading report-title">
+    <div>
+      <h1>Thống kê cửa hàng</h1>
+      <p>Doanh thu từ đơn đã hoàn tất, tồn kho khả dụng và số tiền giảm theo phiếu.</p>
+    </div>
+  </div>
+  {% if standalone %}
+  <p class="demo-note">Bản chạy ngoại tuyến trên dữ liệu mẫu. Điều kiện phiếu giảm giá được xét tại ngày {{ snapshot_label }}.</p>
+  {% endif %}
+  {% if 'page' in errors %}{{ alert('page') }}{% endif %}
+
+  <section class="panel report-panel" aria-labelledby="revenue-title">
+    <div class="report-heading">
+      <h2 id="revenue-title">Doanh thu theo cửa hàng</h2>
+      <p>Doanh thu tính theo tổng thành tiền các dòng của đơn hoàn tất.</p>
+    </div>
+    <form id="revenue-form" action="{{ '#revenue-title' if standalone else url_for('reports.statistics') ~ '#revenue-title' }}" method="get" class="report-form">
+      <input type="hidden" name="tac_vu" value="doanh-thu">
+      <div class="report-fields">
+        <label for="tu_ngay">Từ ngày
+          <input id="tu_ngay" name="tu_ngay" type="date" required min="1000-01-01" max="9999-12-31" value="{{ filters.get('tu_ngay', '') }}">
+        </label>
+        <label for="den_ngay">Đến ngày
+          <input id="den_ngay" name="den_ngay" type="date" required min="1000-01-01" max="9999-12-31" value="{{ filters.get('den_ngay', '') }}">
+        </label>
+        <label for="tinh">Tỉnh/thành
+          <select id="tinh" name="tinh">
+            <option value="">Tất cả tỉnh/thành</option>
+            {% for province in provinces %}
+              <option {% if filters.get('tinh') == province %}selected{% endif %}>{{ province }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label for="nguong">Doanh thu tối thiểu (đ)
+          <input id="nguong" name="nguong" inputmode="numeric" pattern="[0-9]{1,15}" maxlength="15"
+                 value="{{ filters.get('nguong', '') }}" placeholder="0">
+        </label>
+      </div>
+      <button class="button primary" type="submit">Xem thống kê</button>
+      {{ alert('doanh-thu') }}
+    </form>
+
+    {% set has_results = results is not none and results|length > 0 %}
+    <div class="report-totals" id="report-totals" aria-live="polite" {% if not has_results %}hidden{% endif %}>
+      <div><span>Cửa hàng</span><strong id="store-count">{{ results|length if has_results else '' }}</strong></div>
+      <div><span>Đơn hoàn tất</span><strong id="order-count">{{ totals.orders|vi_number if has_results else '' }}</strong></div>
+      <div><span>Doanh thu</span><strong id="revenue-total">{{ totals.revenue|vi_number ~ ' đ' if has_results else '' }}</strong></div>
+    </div>
+    <div class="table-wrap report-table" id="report-table" role="region" aria-label="Doanh thu theo cửa hàng" tabindex="0" {% if not has_results %}hidden{% endif %}>
+      <table>
+        <thead><tr>
+          <th scope="col">Cửa hàng</th>
+          <th scope="col" class="number">Số đơn</th>
+          <th scope="col" class="number">Số lượng bán</th>
+          <th scope="col" class="number">Doanh thu</th>
+          <th scope="col" class="number">Giá trị đơn trung bình</th>
+        </tr></thead>
+        <tbody id="revenue-rows">
+        {% for row in results or [] %}
+          <tr>
+            <th scope="row"><span class="product-name">{{ row.TenCuaHang }}</span><span class="product-detail">{{ row.TinhThanh }}</span></th>
+            <td class="number">{{ row.SoDon|vi_number }}</td>
+            <td class="number">{{ row.SoMay|vi_number }}</td>
+            <td class="number nowrap">{{ row.DoanhThu|vi_number }} đ</td>
+            <td class="number nowrap">{{ row.GiaTriDonTrungBinh|vi_number }} đ</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="report-empty" id="revenue-empty" role="status" {% if results is none or has_results %}hidden{% endif %}>
+      Không có cửa hàng phù hợp với điều kiện đã chọn.
+    </p>
+  </section>
+
+  <div class="report-tools">
+    <section class="panel report-panel" aria-labelledby="stock-title">
+      <div class="report-heading">
+        <h2 id="stock-title">Tồn kho khả dụng</h2>
+        <p>Tổng số lượng có thể bán tại các cửa hàng đang hoạt động.</p>
+      </div>
+      <form id="stock-form" action="{{ '#stock-title' if standalone else url_for('reports.statistics') ~ '#stock-title' }}" method="get" class="report-form">
+        <input type="hidden" name="tac_vu" value="ton-kho">{{ carry_filters() }}
+        <label for="san_pham">Sản phẩm
+          <select id="san_pham" name="san_pham" required>
+            <option value="">Chọn sản phẩm</option>
+            {% for product in products %}
+            <option value="{{ product.id }}" {% if values.get('san_pham') == product.id|string %}selected{% endif %}>{{ product.sku }} · {{ product.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="button secondary" type="submit">Tra tồn kho</button>
+        {{ alert('ton-kho') }}
+        <output class="report-value" id="stock-result" for="san_pham" {% if stock is none %}hidden{% endif %}>
+          {% if stock is not none %}Tồn khả dụng {{ stock|vi_number }} sản phẩm{% endif %}
+        </output>
+      </form>
+    </section>
+
+    <section class="panel report-panel" aria-labelledby="discount-title">
+      <div class="report-heading">
+        <h2 id="discount-title">Tính giảm giá theo phiếu</h2>
+        <p>Kiểm tra phiếu, hạng khách hàng và số tiền hàng.</p>
+      </div>
+      <form id="discount-form" action="{{ '#discount-title' if standalone else url_for('reports.statistics') ~ '#discount-title' }}" method="get" class="report-form">
+        <input type="hidden" name="tac_vu" value="giam-gia">{{ carry_filters() }}
+        <div class="discount-fields">
+          <label for="phieu">Phiếu giảm giá
+            <select id="phieu" name="phieu" required>
+              <option value="">Chọn mã phiếu</option>
+              {% for coupon in coupons %}
+              <option {% if values.get('phieu') == coupon %}selected{% endif %}>{{ coupon }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label for="khach">Khách hàng
+            <select id="khach" name="khach" required>
+              <option value="">Chọn mã khách hàng</option>
+              {% for customer in customers %}
+              <option value="{{ customer.id }}" {% if values.get('khach') == customer.id|string %}selected{% endif %}>#{{ customer.id }} · {{ customer.tier }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <label for="tien_hang">Tiền hàng (đ)
+          <input id="tien_hang" name="tien_hang" inputmode="numeric" pattern="[0-9]{1,15}" maxlength="15" required
+                 value="{{ values.get('tien_hang','') }}" placeholder="VD: 18000000">
+        </label>
+        <button class="button secondary" type="submit">Tính tiền giảm</button>
+        {{ alert('giam-gia') }}
+        <output class="report-value" id="discount-result" for="phieu khach tien_hang" {% if discount is none %}hidden{% endif %}>
+          {% if discount is not none %}Mức giảm {{ discount|vi_number }} đ{% if discount == 0 %} · Không có khoản giảm áp dụng{% endif %}{% endif %}
+        </output>
+      </form>
+    </section>
+  </div>
+{% endblock %}
+{% block scripts %}
+  {% if standalone %}
+  <script type="application/json" id="demo-data">{{ demo_data|tojson }}</script>
+  <script>{{ offline_script|safe }}</script>
+  {% endif %}
+{% endblock %}

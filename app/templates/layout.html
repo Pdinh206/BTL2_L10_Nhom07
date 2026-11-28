@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quản lý sản phẩm{% endblock %} · CellphoneS</title>
+  {% if standalone %}<style>{{ stylesheet|safe }}</style>{% else %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='products.css') }}">
+  {% endif %}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ '#main' if standalone else url_for('products') }}" aria-label="CellphoneS — Quản trị bán lẻ">
+      <span class="brand-icon" aria-hidden="true"></span>
+      <span>CellphoneS <small>Quản trị bán lẻ</small></span>
+    </a>
+    {% if not standalone %}<nav aria-label="Điều hướng quản trị">
+      <a class="nav-link" href="{{ url_for('catalog.listing') }}" {% if request.endpoint == 'catalog.listing' %}aria-current="page"{% endif %}>Danh sách</a>
+      <a class="nav-link" href="{{ url_for('products') }}" {% if request.endpoint == 'products' and not product_id %}aria-current="page"{% endif %}>Thêm sản phẩm</a>
+      <a class="nav-link" href="{{ url_for('reports.statistics') }}" {% if request.endpoint == 'reports.statistics' %}aria-current="page"{% endif %}>Thống kê</a>
+    </nav>
+    {% endif %}
+  </header>
+  <main class="shell" id="main">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

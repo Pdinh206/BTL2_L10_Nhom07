@@ -1,0 +1,125 @@
+{% extends "layout.html" %}
+{% block title %}Danh sách sản phẩm{% endblock %}
+{% macro invalid(name) -%}
+  {%- if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif -%}
+{%- endmacro %}
+{% macro field_error(name) -%}
+  {%- if name in errors %}<span class="field-error" id="{{ name }}-error">{{ errors[name] }}</span>{% endif -%}
+{%- endmacro %}
+{% block content %}
+  <div class="page-heading">
+    <h1>Danh sách sản phẩm</h1>
+    <a class="button primary" href="{{ url_for('products', danh_sach=1, **filters) }}">+ Thêm sản phẩm</a>
+  </div>
+  {% for message in get_flashed_messages() %}
+    <div class="notice success" role="status">{{ message }}</div>
+  {% endfor %}
+  {% if database_error %}<div class="notice error" role="alert">{{ database_error }}</div>{% endif %}
+  {% if errors %}<div class="notice error" role="alert">Hãy kiểm tra các bộ lọc được đánh dấu.</div>{% endif %}
+
+  <section class="panel filter-panel" aria-labelledby="filter-title">
+    <h2 id="filter-title">Tìm và lọc sản phẩm</h2>
+    <form method="get" action="{{ url_for('catalog.listing') }}">
+      <input type="hidden" name="sap_xep" value="{{ sort }}">
+      <input type="hidden" name="thu_tu" value="{{ order }}">
+      <div class="filter-fields">
+        <label for="tu_khoa">Từ khóa
+          <input type="search" id="tu_khoa" name="tu_khoa" maxlength="150"
+                 placeholder="Tên sản phẩm hoặc SKU" value="{{ filters.get('tu_khoa', '') }}" {{ invalid('tu_khoa') }}>
+          {{ field_error('tu_khoa') }}
+        </label>
+        <label for="thuong_hieu">Thương hiệu
+          <select id="thuong_hieu" name="thuong_hieu" {{ invalid('thuong_hieu') }}>
+            <option value="">Tất cả thương hiệu</option>
+            {% for brand in brands %}
+            <option {% if filters.get('thuong_hieu') == brand %}selected{% endif %}>{{ brand }}</option>
+            {% endfor %}
+          </select>
+          {{ field_error('thuong_hieu') }}
+        </label>
+        <label for="cua_hang">Cửa hàng
+          <select id="cua_hang" name="cua_hang" {{ invalid('cua_hang') }}>
+            <option value="">Tất cả cửa hàng</option>
+            {% for store in stores %}
+            <option value="{{ store.MaCuaHang }}" {% if filters.get('cua_hang') == store.MaCuaHang|string %}selected{% endif %}>
+              {{ store.Ten }} · {{ store.Tinh }}
+            </option>
+            {% endfor %}
+          </select>
+          {{ field_error('cua_hang') }}
+        </label>
+        {% for name, label in [('gia_tu', 'Giá từ (đ)'), ('gia_den', 'Giá đến (đ)')] %}
+        <label for="{{ name }}">{{ label }}
+          <input id="{{ name }}" name="{{ name }}" inputmode="numeric" pattern="[0-9]{1,15}" maxlength="15"
+                 value="{{ filters.get(name, '') }}" {{ invalid(name) }}>
+          {{ field_error(name) }}
+        </label>
+        {% endfor %}
+      </div>
+      <div class="filter-actions">
+        <button class="button primary" type="submit">Áp dụng bộ lọc</button>
+        <a class="button secondary" href="{{ url_for('catalog.listing') }}">Đặt lại</a>
+      </div>
+    </form>
+  </section>
+
+  {% if not errors and not database_error %}
+  <section class="panel results-panel" aria-labelledby="results-title">
+    <div class="results-heading">
+      <h2 id="results-title">Kết quả <span>{{ products|length }} sản phẩm</span></h2>
+    </div>
+    {% if products %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Bảng sản phẩm">
+      <table>
+        <thead>
+          <tr>
+            {% for key, (_, label, _) in sort_fields.items() %}
+            <th scope="col" {% if key != 'ten' %}class="number"{% endif %}
+                {% if sort == key %}aria-sort="{{ 'ascending' if order == 'tang' else 'descending' }}"{% endif %}>
+              <a href="{{ sort_url(key) }}">{{ label }}
+                <span aria-hidden="true">{{ ('↑' if order == 'tang' else '↓') if sort == key else '↕' }}</span>
+              </a>
+            </th>
+            {% endfor %}
+            <th scope="col">Đánh giá</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+          <tr>
+            <th scope="row">
+              <span class="product-name">{{ product.TenHienThi }}</span>
+              <span class="product-detail">{{ product.MaSKU }} · {{ product.TenDanhMuc }} · {{ product.TinhTrang }}</span>
+            </th>
+            <td class="number nowrap">{{ '{:,}'.format(product.GiaBan|int).replace(',', '.') }} đ</td>
+            <td class="number">{{ product.TonKhaDung }}</td>
+            <td class="nowrap">
+              {% if product.SoDanhGia|int > 0 and product.DiemTrungBinh != 'NULL' %}
+                {{ product.DiemTrungBinh.replace('.', ',') }}/5 ({{ product.SoDanhGia }})
+              {% else %}<span class="muted">Chưa có</span>{% endif %}
+            </td>
+            <td><span class="status {{ 'inactive' if product.TrangThaiKinhDoanh == 'Ngừng kinh doanh' else 'active' }}">{{ product.TrangThaiKinhDoanh }}</span></td>
+            <td>
+              <div class="row-actions">
+                <a class="button secondary" href="{{ url_for('products', product_id=product.MaSanPham, danh_sach=1, **filters) }}"
+                   aria-label="Sửa {{ product.MaSKU }}">Sửa</a>
+                <a class="button danger-outline" href="{{ url_for('products', product_id=product.MaSanPham, danh_sach=1, xoa=1, **filters) }}#delete-title"
+                   aria-label="Xóa {{ product.MaSKU }}">Xóa</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <p>Không tìm thấy sản phẩm phù hợp.</p>
+        <a href="{{ url_for('catalog.listing') }}">Xóa bộ lọc</a>
+      </div>
+    {% endif %}
+  </section>
+  {% endif %}
+{% endblock %}
