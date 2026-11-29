@@ -12,4 +12,4 @@ SELECT fn_TonKhoKhaDung(1)                             AS A1_TonKhaDung,
 
 -- A2 [SAI] Sản phẩm không tồn tại.
 SELECT 'A2 | Sản phẩm không tồn tại' AS CaKiemThu;
-SELECT fn_TonKhoKhaDung(9999);
+SET @TonKho = fn_TonKhoKhaDung(9999);

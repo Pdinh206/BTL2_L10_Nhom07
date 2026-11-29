@@ -22,24 +22,13 @@ CREATE TRIGGER trg_ApDung_KiemTra
 BEFORE INSERT ON AP_DUNG
 FOR EACH ROW
 BEGIN
-    DECLARE v_trangThaiDon     VARCHAR(20);
-    DECLARE v_thoiDiemDat      DATETIME;
-    DECLARE v_maKH             INT;
-    DECLARE v_tienHang         DECIMAL(15,0);
-    DECLARE v_phieuDaCo        VARCHAR(20);
-
-    DECLARE v_trangThaiPhieu   VARCHAR(20);
-    DECLARE v_batDau           DATETIME;
-    DECLARE v_ketThuc          DATETIME;
-    DECLARE v_phatHanh         INT;
-    DECLARE v_daDung           INT;
-    DECLARE v_donToiThieu      DECIMAL(15,0);
-    DECLARE v_tenPhieu         VARCHAR(150);
-
-    DECLARE v_maHangKH         INT;
-    DECLARE v_hopLe            INT DEFAULT 0;
-    DECLARE v_tienGiam         DECIMAL(15,0) DEFAULT 0;
-    DECLARE v_msg              VARCHAR(255);
+    DECLARE v_trangThaiDon VARCHAR(20);
+    DECLARE v_thoiDiemDat  DATETIME;
+    DECLARE v_maKH         INT;
+    DECLARE v_tienHang     DECIMAL(15,0);
+    DECLARE v_phieuDaCo    VARCHAR(20);
+    DECLARE v_tienGiam     DECIMAL(15,0) DEFAULT 0;
+    DECLARE v_msg          VARCHAR(255);
 
     SELECT TrangThaiXuLy, ThoiDiemDat, MaTK_KhachHang, TienHang
     INTO v_trangThaiDon, v_thoiDiemDat, v_maKH, v_tienHang
@@ -48,104 +37,36 @@ BEGIN
 
     IF v_trangThaiDon IS NULL THEN
         SET v_msg = CONCAT('Đơn hàng #', IFNULL(NEW.MaDon, '(trống)'), ' không tồn tại.');
-        SET v_msg = LEFT(v_msg, 128);
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
     IF v_trangThaiDon <> 'Mới tạo' THEN
-        SET v_msg = CONCAT('Đơn hàng #', NEW.MaDon, ' đang ở trạng thái "', v_trangThaiDon,
-                           '", chỉ đơn "Mới tạo" mới được áp dụng phiếu giảm giá (RB7).');
-        SET v_msg = LEFT(v_msg, 128);
+        SET v_msg = LEFT(CONCAT('Đơn hàng #', NEW.MaDon, ' đang ở trạng thái "', v_trangThaiDon,
+                                '", chỉ đơn "Mới tạo" mới được áp dụng phiếu giảm giá (RB7).'), 128);
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    SELECT MaPhieu INTO v_phieuDaCo
-    FROM AP_DUNG
-    WHERE MaDon = NEW.MaDon
-    LIMIT 1;
-
+    SELECT MaPhieu INTO v_phieuDaCo FROM AP_DUNG WHERE MaDon = NEW.MaDon LIMIT 1;
     IF v_phieuDaCo IS NOT NULL THEN
-        SET v_msg = CONCAT('Đơn hàng #', NEW.MaDon, ' đã dùng phiếu "', v_phieuDaCo,
-                           '", mỗi đơn chỉ được sử dụng tối đa 1 phiếu giảm giá (RB7).');
-        SET v_msg = LEFT(v_msg, 128);
+        SET v_msg = LEFT(CONCAT('Đơn hàng #', NEW.MaDon, ' đã dùng phiếu "', v_phieuDaCo,
+                                '", mỗi đơn chỉ được sử dụng tối đa 1 phiếu giảm giá (RB7).'), 128);
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    -- Nếu cột TienHang trên DON_HANG chưa được tính (khi nạp dữ liệu mẫu trước trigger 2.2.2),
-    -- lấy tổng tiền hàng từ các dòng CHI_TIET_DON_HANG của đơn
-    IF v_tienHang = 0 THEN
-        SELECT COALESCE(SUM(SoLuong * DonGiaBanDaChot - MucGiamTrenDong), 0)
-        INTO v_tienHang
-        FROM CHI_TIET_DON_HANG
-        WHERE MaDon = NEW.MaDon;
-    END IF;
-
-    SELECT TenChuongTrinh, TrangThai, ThoiDiemBatDau, ThoiDiemKetThuc,
-           SoLuotPhatHanh, SoLuotDaDung, GiaTriDonToiThieu
-    INTO v_tenPhieu, v_trangThaiPhieu, v_batDau, v_ketThuc,
-         v_phatHanh, v_daDung, v_donToiThieu
-    FROM PHIEU_GIAM_GIA
-    WHERE MaPhieu = NEW.MaPhieu;
-
-    IF v_tenPhieu IS NULL THEN
-        SET v_msg = CONCAT('Mã phiếu giảm giá "', IFNULL(NEW.MaPhieu, '(trống)'), '" không tồn tại trong hệ thống.');
-        SET v_msg = LEFT(v_msg, 128);
+    IF NOT EXISTS (SELECT 1 FROM PHIEU_GIAM_GIA WHERE MaPhieu = NEW.MaPhieu) THEN
+        SET v_msg = LEFT(CONCAT('Mã phiếu giảm giá "', IFNULL(NEW.MaPhieu, '(trống)'), '" không tồn tại.'), 128);
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 
-    IF v_trangThaiPhieu <> 'Hoạt động' THEN
-        SET v_msg = CONCAT('Phiếu "', NEW.MaPhieu, '" đang ở trạng thái "', v_trangThaiPhieu,
-                           '", không thể áp dụng (RB7).');
-        SET v_msg = LEFT(v_msg, 128);
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-
-    IF v_thoiDiemDat < v_batDau OR v_thoiDiemDat > v_ketThuc THEN
-        SET v_msg = CONCAT('Thời điểm đặt đơn ', DATE_FORMAT(v_thoiDiemDat, '%d/%m/%Y %H:%i'),
-                           ' nằm ngoài hạn hiệu lực của phiếu "', NEW.MaPhieu, '" (RB7).');
-        SET v_msg = LEFT(v_msg, 128);
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-
-    IF v_daDung >= v_phatHanh THEN
-        SET v_msg = CONCAT('Phiếu "', NEW.MaPhieu, '" đã hết lượt sử dụng (đã dùng ',
-                           v_daDung, '/', v_phatHanh, ' lượt) (RB7).');
-        SET v_msg = LEFT(v_msg, 128);
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-
-    IF v_tienHang < v_donToiThieu THEN
-        SET v_msg = CONCAT('Tiền hàng ', FORMAT(v_tienHang, 0, 'vi_VN'),
-                           'đ chưa đạt mức tối thiểu ', FORMAT(v_donToiThieu, 0, 'vi_VN'),
-                           'đ của phiếu "', NEW.MaPhieu, '" (RB7).');
-        SET v_msg = LEFT(v_msg, 128);
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-
-    SELECT MaHang INTO v_maHangKH
-    FROM KHACH_HANG
-    WHERE MaTaiKhoan = v_maKH;
-
-    SELECT COUNT(*) INTO v_hopLe
-    FROM PHIEU_DANH_CHO_HANG
-    WHERE MaPhieu = NEW.MaPhieu
-      AND MaHang = v_maHangKH;
-
-    IF v_hopLe = 0 THEN
-        SET v_msg = CONCAT('Hạng thành viên của khách hàng #', v_maKH,
-                           ' không nằm trong các hạng mà phiếu "', NEW.MaPhieu, '" dành cho (RB7).');
-        SET v_msg = LEFT(v_msg, 128);
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
-    END IF;
-
+    -- Các điều kiện của phiếu (đang hoạt động, còn hạn theo thời điểm đặt đơn, còn lượt,
+    -- đủ giá trị tối thiểu, đúng hạng thành viên) do hàm 2.4b kiểm tra; trả về 0 là không dùng được.
     SET @ap_dung_thoi_diem_dat = v_thoiDiemDat;
     SET v_tienGiam = fn_TinhTienGiamPhieu(NEW.MaPhieu, v_maKH, v_tienHang);
     SET @ap_dung_thoi_diem_dat = NULL;
 
     IF v_tienGiam <= 0 THEN
-        SET v_msg = CONCAT('Phiếu "', NEW.MaPhieu, '" không thỏa điều kiện áp dụng cho đơn #',
-                           NEW.MaDon, ' (RB7).');
-        SET v_msg = LEFT(v_msg, 128);
+        SET v_msg = LEFT(CONCAT('Phiếu "', NEW.MaPhieu, '" không dùng được cho đơn #', NEW.MaDon,
+                                ' (tạm dừng, hết hạn, hết lượt, chưa đủ giá trị tối thiểu hoặc sai hạng).'), 128);
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 END$$
