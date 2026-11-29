@@ -18,6 +18,11 @@ SELECT 'S1 | Sửa giá bán hợp lệ' AS CaKiemThu;
 CALL sp_SuaSanPham(5, 'SS-A56-128-DEN', 'Samsung Galaxy A56 5G 8GB 128GB Đen', 'Samsung', 'Galaxy A56 5G', 'Đen', '128GB', '8GB RAM', 'Mới',
      9990000, 8490000, 12, NULL, 'Đang kinh doanh', 6);
 
+-- S2 [SAI] Đổi SKU của Galaxy A56 (#5) thành SKU đã có của Galaxy S25 Ultra (#4).
+SELECT 'S2 | SKU trùng sản phẩm khác' AS CaKiemThu;
+CALL sp_SuaSanPham(5, 'SS-S25U-256-XAM', 'Samsung Galaxy A56 5G 8GB 128GB Đen', 'Samsung', 'Galaxy A56 5G', 'Đen', '128GB', '8GB RAM', 'Mới',
+     9990000, 8490000, 12, NULL, 'Đang kinh doanh', 6);
+
 -- X1 [ĐÚNG] Xóa sản phẩm vừa thêm nhầm ở T1 (chưa có giao dịch).
 SELECT 'X1 | Xóa sản phẩm chưa có giao dịch' AS CaKiemThu;
 SET @spMoi := (SELECT MaSanPham FROM SAN_PHAM WHERE MaSKU = 'SS-ZFLIP7-256-XANH');

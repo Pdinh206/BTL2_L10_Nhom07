@@ -11,6 +11,6 @@ CALL sp_TimSanPhamConHang('iPhone', 'Apple', 1, 10000000, 50000000);
 SELECT '2.3b | TP. Hồ Chí Minh đạt doanh thu tối thiểu' AS CaKiemThu;
 CALL sp_ThongKeDoanhThuCuaHang('2025-01-01', '2026-12-31', 'TP. Hồ Chí Minh', 10000000);
 
--- Ca lỗi đặt cuối để các ca hợp lệ chạy được khi Workbench dừng ở lỗi.
-SELECT '2.3a | Sai thứ tự khoảng giá' AS CaKiemThu;
+-- 2.3c [SAI] Khoảng giá ngược: giá từ lớn hơn giá đến.
+SELECT '2.3c | Sai thứ tự khoảng giá' AS CaKiemThu;
 CALL sp_TimSanPhamConHang(NULL, NULL, NULL, 20000000, 10000000);
