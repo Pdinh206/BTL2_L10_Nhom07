@@ -26,4 +26,21 @@ UPDATE DON_HANG SET TrangThaiXuLy = 'Sẵn sàng nhận' WHERE MaDon = 20;
 UPDATE DON_HANG SET TrangThaiXuLy = 'Hoàn tất' WHERE MaDon = 20;
 SELECT k.TongChiTieu, h.TenHang FROM KHACH_HANG k JOIN HANG_THANH_VIEN h USING (MaHang) WHERE k.MaTaiKhoan = 7;
 
+-- B4 [ĐÚNG] Đơn 21 của khách #6 gắn phiếu CPS-NEW300 (đơn từ 3 triệu), rồi đổi sang ốp lưng 1.150.000:
+-- tiền hàng dưới mức tối thiểu nên trigger gọi lại hàm 2.4b, tiền giảm của phiếu về 0.
+SELECT 'B4 | Gắn phiếu rồi đổi sản phẩm, tính lại tiền giảm' AS CaKiemThu;
+INSERT INTO DON_HANG (MaDon, ThoiDiemDat, TenNguoiNhan, SDT, HinhThucNhanHang, PhiGiaoHang, MaTK_KhachHang, MaCuaHang)
+VALUES (21, '2026-11-26 10:00:00', 'Võ Minh Khang', '0388123456', 'Nhận tại cửa hàng', 0, 6, 4);
+INSERT INTO CHI_TIET_DON_HANG (MaDon, SoDong, SoLuong, DonGiaBanDaChot, MucGiamTrenDong, MaSanPham)
+VALUES (21, 1, 1, 4690000, 0, 6);
+INSERT INTO AP_DUNG (MaDon, MaPhieu) VALUES (21, 'CPS-NEW300');
+UPDATE CHI_TIET_DON_HANG SET MaSanPham = 13, DonGiaBanDaChot = 1150000 WHERE MaDon = 21 AND SoDong = 1;
+SELECT TienHang, SoTienGiamCapDon, TongPhaiTra FROM DON_HANG WHERE MaDon = 21;
+
+-- B5 [SAI] Khách đã trả đủ 1.150.000 rồi bỏ món hàng: tổng phải trả mới nhỏ hơn số đã trả, bị chặn.
+SELECT 'B5 | Bỏ hàng sau khi đã thanh toán' AS CaKiemThu;
+INSERT INTO THANH_TOAN (MaGiaoDich, PhuongThucThanhToan, SoTien, ThoiDiemTao, ThoiDiemHoanTat, TrangThai, MaDon)
+VALUES ('GD-TEST-21', 'Tiền mặt', 1150000, '2026-11-26 10:05:00', '2026-11-26 10:05:00', 'Thành công', 21);
+DELETE FROM CHI_TIET_DON_HANG WHERE MaDon = 21 AND SoDong = 1;
+
 ROLLBACK;

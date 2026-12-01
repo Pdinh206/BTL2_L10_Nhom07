@@ -33,7 +33,7 @@ def run_sql(sql, *, raw=True):
     if raw:
         command.extend(["--raw", "--skip-column-names"])
     try:
-        result = subprocess.run(command, input=sql.encode("utf8"), capture_output=True, timeout=15)
+        result = subprocess.run(command, input=sql.encode("utf8"), capture_output=True, timeout=15, env=env)
     except FileNotFoundError as exc:
         raise DatabaseError("Chưa tìm thấy mysql. Hãy đặt MYSQL_BIN trỏ đến mysql.exe.") from exc
     except (OSError, subprocess.TimeoutExpired) as exc:
